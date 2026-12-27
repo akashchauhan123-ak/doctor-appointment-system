@@ -1,0 +1,2048 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HealthConnect — Book a visit</title>
+<meta name="description" content="Find a doctor, hold a real time slot, and walk in with a confirmed appointment.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Ccircle cx='20' cy='20' r='18' fill='%23EEF3ED' stroke='%23B6502C' stroke-width='2.5'/%3E%3Cpath d='M8 20h5l2-6 3 12 2-8 2 2h8' fill='none' stroke='%2316241F' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;0,6..72,700;1,6..72,500&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   HEALTHCONNECT — DESIGN TOKENS
+   Concept: the clinic appointment slip + front-desk ledger.
+   ============================================================ */
+:root{
+  --ink:#16241F;
+  --ink-soft:#3E4A42;
+  --ink-faint:#5E6C5A;
+  --paper:#EEF3ED;
+  --paper-alt:#E4EBE2;
+  --card:#FFFFFF;
+  --rule:#D7E0D3;
+  --rule-strong:#C3CFBE;
+ 
+  --rust:#AC4A28;
+  --rust-dark:#8F3E20;
+  --rust-tint:#F3E3DA;
+ 
+  --sage:#4F7462;
+  --sage-dark:#33513F;
+  --sage-tint:#DEEAE2;
+ 
+  --danger:#9E3436;
+  --danger-dark:#7C2729;
+  --danger-tint:#F5E1DF;
+ 
+  --warn:#A67A1E;
+  --warn-tint:#F6EDD6;
+ 
+  --font-display:'Newsreader', Georgia, 'Times New Roman', serif;
+  --font-body:'IBM Plex Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono:'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+ 
+  --radius-sm:4px;
+  --radius-md:8px;
+  --radius-lg:16px;
+  --radius-pill:999px;
+ 
+  --shadow-sm:0 1px 2px rgba(22,36,31,0.08);
+  --shadow-md:0 6px 20px -6px rgba(22,36,31,0.20);
+  --shadow-lg:0 24px 56px -16px rgba(22,36,31,0.32);
+ 
+  --ease:cubic-bezier(.4,0,.2,1);
+}
+ 
+*{box-sizing:border-box;}
+html{-webkit-text-size-adjust:100%;}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink-soft);
+  font-family:var(--font-body);
+  -webkit-font-smoothing:antialiased;
+  line-height:1.5;
+}
+img,svg{display:block;max-width:100%;}
+a{color:inherit;text-decoration:none;}
+button{font-family:inherit;cursor:pointer;background:none;border:none;color:inherit;}
+input,select,textarea{font-family:inherit;font-size:inherit;color:inherit;}
+h1,h2,h3,h4{font-family:var(--font-display);color:var(--ink);margin:0;font-weight:600;}
+p{margin:0;}
+ul{margin:0;padding:0;list-style:none;}
+.icon{width:1em;height:1em;flex-shrink:0;}
+::selection{background:var(--rust-tint);color:var(--rust-dark);}
+:focus-visible{outline:2px solid var(--rust);outline-offset:2px;}
+ 
+.container{width:100%;max-width:1180px;margin:0 auto;padding:0 24px;}
+.mono{font-family:var(--font-mono);}
+.visually-hidden{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;}
+ 
+/* ---------- Buttons ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  padding:12px 20px;border-radius:var(--radius-sm);
+  font-weight:600;font-size:14.5px;letter-spacing:0.01em;
+  border:1.5px solid transparent;transition:transform 120ms var(--ease),background 160ms var(--ease),border-color 160ms var(--ease),color 160ms var(--ease),box-shadow 160ms var(--ease);
+  white-space:nowrap;
+}
+.btn .icon{width:16px;height:16px;}
+.btn:active{transform:translateY(1px);}
+.btn-primary{background:var(--rust);color:#fff;}
+.btn-primary:hover{background:var(--rust-dark);}
+.btn-secondary{background:var(--ink);color:#fff;}
+.btn-secondary:hover{background:#243830;}
+.btn-outline{background:transparent;border-color:var(--rule-strong);color:var(--ink);}
+.btn-outline:hover{border-color:var(--ink);background:var(--card);}
+.btn-ghost{background:transparent;color:var(--ink-soft);}
+.btn-ghost:hover{background:var(--paper-alt);color:var(--ink);}
+.btn-danger{background:transparent;border-color:var(--danger);color:var(--danger);}
+.btn-danger:hover{background:var(--danger);color:#fff;}
+.btn-sm{padding:8px 14px;font-size:13.5px;}
+.btn-lg{padding:14px 26px;font-size:15.5px;}
+.btn-block{width:100%;}
+.btn-icon{padding:8px;border-radius:var(--radius-sm);}
+.btn:disabled{opacity:0.5;cursor:not-allowed;transform:none;}
+ 
+/* ---------- Header ---------- */
+.site-header{background:var(--ink);position:sticky;top:0;z-index:40;border-bottom:1px solid rgba(255,255,255,0.08);}
+.header-inner{display:flex;align-items:center;justify-content:space-between;height:68px;gap:20px;}
+.brand{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.brand-mark{width:34px;height:34px;}
+.brand-text{display:flex;flex-direction:column;line-height:1.05;}
+.brand-name{font-family:var(--font-display);font-weight:600;font-size:19px;color:#fff;}
+.brand-tag{font-family:var(--font-mono);font-size:9.5px;letter-spacing:0.14em;color:rgba(255,255,255,0.45);text-transform:uppercase;}
+.main-nav{display:flex;align-items:center;gap:2px;}
+.main-nav a{padding:9px 14px;border-radius:var(--radius-pill);font-weight:500;font-size:14px;color:rgba(255,255,255,0.72);transition:background 160ms var(--ease),color 160ms var(--ease);}
+.main-nav a:hover{background:rgba(255,255,255,0.08);color:#fff;}
+.main-nav a.active{background:rgba(255,255,255,0.12);color:#fff;}
+.header-actions{display:flex;align-items:center;gap:10px;flex-shrink:0;}
+.desk-link{display:flex;align-items:center;gap:7px;padding:8px 14px;border:1.5px solid rgba(255,255,255,0.24);border-radius:var(--radius-pill);font-size:13px;font-weight:600;color:rgba(255,255,255,0.88);transition:border-color 160ms var(--ease),background 160ms var(--ease);}
+.desk-link:hover,.desk-link.active{border-color:var(--rust);background:rgba(182,80,44,0.18);}
+.desk-link .icon{width:14px;height:14px;}
+.nav-toggle{display:none;color:#fff;padding:8px;}
+.nav-toggle .icon{width:22px;height:22px;}
+ 
+@media (max-width:860px){
+  .main-nav{position:fixed;top:68px;left:0;right:0;bottom:0;background:var(--ink);flex-direction:column;align-items:stretch;padding:14px;gap:4px;
+    transform:translateX(100%);transition:transform 220ms var(--ease);overflow-y:auto;}
+  .main-nav.open{transform:translateX(0);}
+  .main-nav a{padding:14px 16px;border-radius:var(--radius-sm);font-size:16px;}
+  .nav-toggle{display:block;}
+  body.nav-open{overflow:hidden;}
+}
+ 
+/* ---------- Sections / general layout ---------- */
+main{display:block;}
+.view-enter{animation:viewIn 320ms var(--ease);}
+@keyframes viewIn{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+section{padding:64px 0;}
+.section-tight{padding:40px 0;}
+.eyebrow{font-family:var(--font-mono);font-size:11px;letter-spacing:0.16em;text-transform:uppercase;color:var(--rust);font-weight:600;display:inline-block;margin-bottom:14px;}
+.section-head{max-width:640px;margin-bottom:36px;}
+.section-head h2{font-size:clamp(24px,3.4vw,32px);}
+.section-head p{margin-top:10px;color:var(--ink-faint);font-size:15.5px;}
+ 
+/* Grommet / perforation divider — echoes the slip motif at section seams */
+.grommet-rule{display:flex;align-items:center;justify-content:center;gap:10px;padding:0;}
+.grommet-rule::before,.grommet-rule::after{content:'';flex:1;height:1px;background:var(--rule);}
+.grommet-rule span{width:7px;height:7px;border-radius:50%;border:1.5px solid var(--rule-strong);flex-shrink:0;}
+ 
+/* ---------- Hero ---------- */
+.hero{background:var(--paper);padding:72px 0 56px;overflow:hidden;}
+.hero-inner{display:grid;grid-template-columns:1.05fr 0.95fr;gap:48px;align-items:center;}
+.hero h1{font-size:clamp(34px,5vw,54px);line-height:1.06;letter-spacing:-0.01em;}
+.hero h1 em{font-style:italic;color:var(--rust);}
+.hero-lead{margin-top:18px;font-size:17px;color:var(--ink-soft);max-width:46ch;}
+.hero-actions{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap;}
+.hero-stats{display:flex;gap:28px;margin-top:40px;flex-wrap:wrap;}
+.hero-stat b{display:block;font-family:var(--font-display);font-size:26px;color:var(--ink);font-weight:600;}
+.hero-stat span{font-size:12.5px;color:var(--ink-faint);font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.06em;}
+ 
+/* Signature: stacked appointment slips in the hero */
+.hero-visual{position:relative;height:340px;}
+.slip-stack{position:absolute;inset:0;}
+.slip-mini{position:absolute;width:280px;left:50%;top:50%;background:var(--card);border-radius:var(--radius-md);border-left:4px solid var(--rust);box-shadow:var(--shadow-md);padding:16px 18px;}
+.slip-mini:nth-child(1){transform:translate(-72%,-64%) rotate(-7deg);z-index:1;opacity:0.88;}
+.slip-mini:nth-child(2){transform:translate(-46%,-50%) rotate(3deg);z-index:2;}
+.slip-mini:nth-child(3){transform:translate(-20%,-38%) rotate(-2deg);z-index:3;box-shadow:var(--shadow-lg);}
+.slip-mini-top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;}
+.slip-mini-doc{font-weight:600;color:var(--ink);font-size:14.5px;}
+.slip-mini-spec{font-size:11.5px;color:var(--ink-faint);margin-top:2px;}
+.slip-mini-meta{margin-top:12px;font-family:var(--font-mono);font-size:12px;color:var(--ink-soft);display:flex;gap:14px;}
+.slip-mini-no{margin-top:12px;padding-top:10px;border-top:1px dashed var(--rule-strong);font-family:var(--font-mono);font-size:10.5px;color:var(--ink-faint);letter-spacing:0.05em;}
+ 
+/* ---------- Stamp badge (signature status device) ---------- */
+.stamp{
+  display:inline-flex;align-items:center;gap:6px;
+  font-family:var(--font-mono);text-transform:uppercase;letter-spacing:0.07em;font-size:10.5px;font-weight:600;
+  padding:5px 10px 5px 9px;border:1.5px solid currentColor;border-radius:3px;position:relative;transform:rotate(-2deg);
+}
+.stamp::after{content:'';position:absolute;inset:2px;border:1px dashed currentColor;opacity:0.35;border-radius:2px;pointer-events:none;}
+.stamp-booked{color:var(--sage-dark);background:var(--sage-tint);}
+.stamp-cancelled{color:var(--ink-faint);background:var(--paper-alt);}
+.stamp.stamp-pop{animation:stampPop 420ms var(--ease);}
+@keyframes stampPop{0%{transform:rotate(-16deg) scale(1.7);opacity:0;}60%{opacity:1;}100%{transform:rotate(-2deg) scale(1);opacity:1;}}
+ 
+/* ---------- How it works ---------- */
+.steps-row{display:grid;grid-template-columns:repeat(3,1fr);gap:0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);}
+.step{padding:28px 24px;border-right:1px solid var(--rule);}
+.step:last-child{border-right:none;}
+.step-num{font-family:var(--font-mono);font-size:12px;color:var(--rust);font-weight:600;}
+.step h3{font-size:18px;margin-top:10px;}
+.step p{margin-top:8px;font-size:14px;color:var(--ink-faint);}
+ 
+/* ---------- Specialty pills ---------- */
+.specialty-pills{display:flex;flex-wrap:wrap;gap:10px;}
+.specialty-pill{
+  font-family:var(--font-mono);font-size:12px;letter-spacing:0.03em;text-transform:uppercase;
+  padding:9px 16px;border:1.5px solid var(--rule-strong);border-radius:var(--radius-pill);color:var(--ink-soft);
+  transition:border-color 160ms var(--ease),background 160ms var(--ease),color 160ms var(--ease);
+}
+.specialty-pill:hover{border-color:var(--rust);color:var(--rust-dark);background:var(--rust-tint);}
+ 
+/* ---------- CTA banner ---------- */
+.cta-banner{background:var(--ink);padding:0;}
+.cta-inner{display:flex;align-items:center;justify-content:space-between;gap:24px;flex-wrap:wrap;padding:44px 0;}
+.cta-inner h2{color:#fff;font-size:26px;}
+.cta-inner p{color:rgba(255,255,255,0.6);margin-top:6px;}
+ 
+/* ---------- Footer ---------- */
+.site-footer{background:var(--ink);border-top:1px solid rgba(255,255,255,0.08);padding:32px 0;}
+.footer-inner{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;}
+.footer-brand{display:flex;align-items:center;gap:9px;color:rgba(255,255,255,0.8);font-family:var(--font-display);font-size:15px;}
+.footer-brand svg{width:22px;height:22px;}
+.footer-meta{font-family:var(--font-mono);font-size:11.5px;color:rgba(255,255,255,0.38);}
+ 
+/* ---------- Cards / avatars / badges general ---------- */
+.avatar{
+  width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--font-display);font-weight:600;font-size:15px;flex-shrink:0;position:relative;
+}
+.avatar::after{content:'';position:absolute;inset:3px;border-radius:50%;border:1px dashed currentColor;opacity:0.4;}
+.avatar-lg{width:56px;height:56px;font-size:19px;}
+.avatar-0{background-color:#DEEAE2;color:#33513F;}
+.avatar-1{background-color:#F3E3DA;color:#8F3E20;}
+.avatar-2{background-color:#E3E1F0;color:#443E7A;}
+.avatar-3{background-color:#F6EDD6;color:#8A6415;}
+.avatar-4{background-color:#DCE9F0;color:#28546B;}
+.avatar-5{background-color:#F5E1DF;color:#7C2729;}
+ 
+.badge{display:inline-flex;align-items:center;gap:5px;font-size:12px;font-weight:600;padding:4px 10px;border-radius:var(--radius-pill);}
+.badge-sage{background:var(--sage-tint);color:var(--sage-dark);}
+.badge-rust{background:var(--rust-tint);color:var(--rust-dark);}
+ 
+/* ---------- Toolbars / search ---------- */
+.toolbar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-bottom:28px;}
+.search-field{position:relative;flex:1;min-width:220px;}
+.search-field .icon{position:absolute;left:14px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--ink-faint);}
+.search-field input{width:100%;padding:11px 14px 11px 38px;border:1.5px solid var(--rule-strong);border-radius:var(--radius-sm);background:var(--card);font-size:14.5px;}
+.search-field input:focus{border-color:var(--rust);}
+.select-field select{padding:11px 34px 11px 14px;border:1.5px solid var(--rule-strong);border-radius:var(--radius-sm);background:var(--card) url('data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 24 24%22 fill=%22none%22 stroke=%22%237C8A80%22 stroke-width=%222%22%3E%3Cpath d=%22M5 9l7 7 7-7%22/%3E%3C/svg%3E') no-repeat right 10px center / 16px;appearance:none;font-size:14.5px;min-width:150px;}
+.select-field select:focus{border-color:var(--rust);}
+ 
+/* ---------- Doctor grid / cards ---------- */
+.doctor-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:18px;}
+.doctor-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius-md);padding:20px;transition:box-shadow 180ms var(--ease),transform 180ms var(--ease),border-color 180ms var(--ease);display:flex;flex-direction:column;gap:14px;}
+.doctor-card:hover{box-shadow:var(--shadow-md);transform:translateY(-2px);border-color:var(--rule-strong);}
+.doctor-card-top{display:flex;gap:12px;align-items:flex-start;}
+.doctor-name{font-size:16px;font-weight:600;color:var(--ink);}
+.doctor-specialty{font-family:var(--font-mono);font-size:11px;letter-spacing:0.05em;text-transform:uppercase;color:var(--rust);margin-top:3px;}
+.doctor-info{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-faint);}
+.doctor-info span{display:flex;align-items:center;gap:8px;}
+.doctor-info .icon{width:15px;height:15px;flex-shrink:0;}
+.doctor-card-actions{display:flex;gap:8px;margin-top:auto;}
+ 
+/* ---------- Skeletons ---------- */
+.skel{background:linear-gradient(100deg,var(--paper-alt) 30%,#fff 50%,var(--paper-alt) 70%);background-size:220% 100%;animation:shimmer 1.3s ease-in-out infinite;border-radius:var(--radius-sm);}
+@keyframes shimmer{0%{background-position:120% 0;}100%{background-position:-20% 0;}}
+.skel-card{height:190px;border-radius:var(--radius-md);}
+.skel-line{height:14px;margin-bottom:8px;}
+.skeleton-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(268px,1fr));gap:18px;}
+ 
+/* ---------- Empty / error states ---------- */
+.state-block{text-align:center;padding:64px 24px;border:1.5px dashed var(--rule-strong);border-radius:var(--radius-lg);background:var(--card);}
+.state-block .icon-wrap{width:52px;height:52px;border-radius:50%;background:var(--paper-alt);display:flex;align-items:center;justify-content:center;margin:0 auto 18px;color:var(--ink-faint);}
+.state-block .icon-wrap .icon{width:24px;height:24px;}
+.state-block h3{font-size:19px;}
+.state-block p{margin-top:8px;color:var(--ink-faint);font-size:14.5px;max-width:38ch;margin-left:auto;margin-right:auto;}
+.state-block .btn{margin-top:20px;}
+.state-block.state-error .icon-wrap{background:var(--danger-tint);color:var(--danger);}
+ 
+/* ---------- Forms ---------- */
+.field{margin-bottom:18px;}
+.field label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin-bottom:7px;}
+.field label .opt{font-weight:400;color:var(--ink-faint);}
+.field input,.field select{width:100%;padding:11px 14px;border:1.5px solid var(--rule-strong);border-radius:var(--radius-sm);background:var(--card);font-size:14.5px;transition:border-color 140ms var(--ease);}
+.field input:focus,.field select:focus{border-color:var(--rust);}
+.field input.invalid,.field select.invalid{border-color:var(--danger);}
+.field-error{font-size:12.5px;color:var(--danger);margin-top:6px;min-height:1px;}
+.field-row{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.field-hint{font-size:12px;color:var(--ink-faint);margin-top:6px;}
+@media (max-width:520px){.field-row{grid-template-columns:1fr;}}
+ 
+/* ---------- Modal ---------- */
+.modal-backdrop{position:fixed;inset:0;background:rgba(22,36,31,0.5);display:flex;align-items:center;justify-content:center;padding:20px;z-index:100;opacity:0;transition:opacity 200ms var(--ease);backdrop-filter:blur(2px);}
+.modal-backdrop.show{opacity:1;}
+.modal-panel{background:var(--card);border-radius:var(--radius-lg);max-width:480px;width:100%;max-height:88vh;overflow-y:auto;box-shadow:var(--shadow-lg);transform:translateY(10px) scale(0.98);opacity:0;transition:transform 220ms var(--ease),opacity 220ms var(--ease);}
+.modal-backdrop.show .modal-panel{transform:translateY(0) scale(1);opacity:1;}
+.modal-head{display:flex;justify-content:space-between;align-items:flex-start;padding:22px 24px 0;gap:12px;}
+.modal-head h3{font-size:20px;}
+.modal-head p{margin-top:4px;font-size:13.5px;color:var(--ink-faint);}
+.modal-close{padding:6px;color:var(--ink-faint);border-radius:50%;}
+.modal-close:hover{background:var(--paper-alt);color:var(--ink);}
+.modal-body{padding:20px 24px;}
+.modal-actions{display:flex;justify-content:flex-end;gap:10px;padding:0 24px 24px;}
+.modal-actions-tight{padding-top:22px;}
+body.modal-open{overflow:hidden;}
+ 
+/* ---------- Toasts ---------- */
+#toastContainer{position:fixed;bottom:20px;right:20px;left:20px;display:flex;flex-direction:column;align-items:flex-end;gap:10px;z-index:200;pointer-events:none;}
+.toast{
+  pointer-events:auto;display:flex;align-items:flex-start;gap:10px;background:var(--ink);color:#fff;
+  padding:13px 14px;border-radius:var(--radius-sm);box-shadow:var(--shadow-lg);max-width:360px;width:100%;
+  border-left:4px solid var(--sage);transform:translateX(24px);opacity:0;transition:transform 200ms var(--ease),opacity 200ms var(--ease);
+}
+.toast.show{transform:translateX(0);opacity:1;}
+.toast.hide{transform:translateX(24px);opacity:0;}
+.toast-error{border-left-color:var(--danger);}
+.toast-info{border-left-color:var(--rust);}
+.toast-icon{flex-shrink:0;margin-top:1px;}
+.toast-icon .icon{width:17px;height:17px;}
+.toast-error .toast-icon{color:#E8938F;}
+.toast-success .toast-icon,.toast-icon{color:#9BC3AC;}
+.toast-info .toast-icon{color:#E3A98D;}
+.toast-msg{font-size:13.5px;line-height:1.4;flex:1;}
+.toast-close{flex-shrink:0;color:rgba(255,255,255,0.5);}
+.toast-close .icon{width:14px;height:14px;}
+.toast-close:hover{color:#fff;}
+@media (max-width:520px){#toastContainer{left:12px;right:12px;bottom:12px;}.toast{max-width:none;}}
+ 
+/* ---------- Page header (non-home views) ---------- */
+.page-head{padding:44px 0 8px;}
+.page-head .eyebrow{margin-bottom:10px;}
+.page-head h1{font-size:clamp(26px,3.6vw,36px);}
+.page-head p{margin-top:10px;color:var(--ink-faint);font-size:15px;max-width:56ch;}
+ 
+/* ---------- Booking wizard ---------- */
+.wizard-progress{display:flex;align-items:center;gap:0;margin:32px 0 40px;max-width:640px;}
+.wizard-step-node{display:flex;flex-direction:column;align-items:center;gap:8px;position:relative;flex:1;}
+.wizard-step-circle{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--rule-strong);display:flex;align-items:center;justify-content:center;font-family:var(--font-mono);font-size:12.5px;font-weight:600;color:var(--ink-faint);background:var(--paper);transition:all 200ms var(--ease);z-index:1;}
+.wizard-step-label{font-size:11.5px;color:var(--ink-faint);text-align:center;font-weight:500;}
+.wizard-step-node.done .wizard-step-circle{background:var(--sage);border-color:var(--sage);color:#fff;}
+.wizard-step-node.done .wizard-step-label{color:var(--sage-dark);}
+.wizard-step-node.active .wizard-step-circle{background:var(--rust);border-color:var(--rust);color:#fff;}
+.wizard-step-node.active .wizard-step-label{color:var(--ink);font-weight:600;}
+.wizard-step-node:not(:last-child)::after{content:'';position:absolute;top:15px;left:calc(50% + 15px);right:calc(-50% + 15px);height:1.5px;background:var(--rule-strong);z-index:0;}
+.wizard-step-node.done:not(:last-child)::after{background:var(--sage);}
+ 
+.wizard-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius-lg);padding:32px;max-width:640px;}
+.wizard-card h2{font-size:21px;}
+.wizard-card>p.wizard-sub{color:var(--ink-faint);font-size:14px;margin-top:6px;margin-bottom:24px;}
+.wizard-actions{display:flex;justify-content:space-between;align-items:center;margin-top:28px;padding-top:22px;border-top:1px solid var(--rule);}
+.change-doctor-note{display:flex;align-items:center;gap:10px;background:var(--paper-alt);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:22px;font-size:13.5px;}
+.change-doctor-note b{color:var(--ink);}
+.change-doctor-note button{color:var(--rust);font-weight:600;text-decoration:underline;font-size:13px;margin-left:auto;flex-shrink:0;}
+ 
+.mini-doctor-pick{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding-right:4px;}
+.mini-doctor-row{display:flex;align-items:center;gap:12px;padding:12px 14px;border:1.5px solid var(--rule);border-radius:var(--radius-sm);transition:border-color 140ms var(--ease),background 140ms var(--ease);}
+.mini-doctor-row:hover{border-color:var(--rust);background:var(--rust-tint);}
+.mini-doctor-row .doctor-name{font-size:14.5px;}
+.mini-doctor-row .doctor-specialty{margin-top:1px;}
+.mini-doctor-row .avatar{width:36px;height:36px;font-size:13px;}
+ 
+.slot-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px;margin-top:6px;}
+.slot-chip{padding:11px 8px;text-align:center;border:1.5px solid var(--rule-strong);border-radius:var(--radius-sm);font-family:var(--font-mono);font-size:13.5px;font-weight:500;transition:all 140ms var(--ease);background:var(--card);}
+.slot-chip:hover:not(:disabled){border-color:var(--rust);color:var(--rust-dark);}
+.slot-chip.selected{background:var(--rust);border-color:var(--rust);color:#fff;}
+.slot-chip:disabled{color:var(--ink-faint);background:var(--paper-alt);text-decoration:line-through;cursor:not-allowed;opacity:0.7;}
+ 
+.confirm-summary{border:1px solid var(--rule);border-radius:var(--radius-md);overflow:hidden;}
+.confirm-row{display:flex;justify-content:space-between;gap:16px;padding:13px 16px;border-bottom:1px solid var(--rule);font-size:14px;}
+.confirm-row:last-child{border-bottom:none;}
+.confirm-row span:first-child{color:var(--ink-faint);}
+.confirm-row span:last-child{color:var(--ink);font-weight:600;text-align:right;}
+ 
+.success-block{text-align:center;padding:12px 0 4px;}
+.success-stamp-wrap{display:flex;justify-content:center;margin-bottom:22px;}
+.success-block h2{font-size:24px;margin-top:4px;}
+.success-block>p{color:var(--ink-faint);margin-top:8px;}
+.slip-card{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--rust);border-radius:var(--radius-md);padding:22px 24px;text-align:left;margin:26px 0;box-shadow:var(--shadow-sm);}
+.slip-card-top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;}
+.slip-tear{border-top:1.5px dashed var(--rule-strong);position:relative;margin:18px 2px;}
+.slip-tear::before,.slip-tear::after{content:'';position:absolute;top:-6px;width:12px;height:12px;border-radius:50%;background:var(--paper);border:1.5px solid var(--rule-strong);}
+.slip-tear::before{left:-22px;}
+.slip-tear::after{right:-22px;}
+.slip-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;font-size:14px;}
+.slip-detail-grid dt{font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-faint);font-family:var(--font-mono);margin:0;}
+.slip-detail-grid dd{margin:4px 0 0;color:var(--ink);font-weight:600;}
+.slip-number{font-family:var(--font-mono);font-size:11.5px;color:var(--ink-faint);letter-spacing:0.04em;}
+.success-actions{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:8px;}
+ 
+/* ---------- My appointments ---------- */
+.lookup-form{display:flex;gap:10px;max-width:480px;flex-wrap:wrap;}
+.lookup-form .field{flex:1;min-width:220px;margin-bottom:0;}
+.appt-list{display:flex;flex-direction:column;gap:14px;margin-top:32px;}
+.appt-card{background:var(--card);border:1px solid var(--rule);border-left:4px solid var(--sage);border-radius:var(--radius-md);padding:18px 20px;display:flex;justify-content:space-between;gap:16px;align-items:center;flex-wrap:wrap;}
+.appt-card.is-cancelled{border-left-color:var(--rule-strong);opacity:0.72;}
+.appt-card-main{display:flex;gap:14px;align-items:center;}
+.appt-card-info .doctor-name{font-size:15px;}
+.appt-card-meta{display:flex;gap:16px;margin-top:6px;font-family:var(--font-mono);font-size:12.5px;color:var(--ink-faint);flex-wrap:wrap;}
+.appt-card-meta span{display:flex;align-items:center;gap:5px;}
+.appt-card-meta .icon{width:13px;height:13px;}
+.appt-card-actions{display:flex;align-items:center;gap:10px;}
+ 
+/* ---------- Front Desk (admin) ---------- */
+.desk-tabs{display:flex;gap:4px;border-bottom:1.5px solid var(--rule);margin-bottom:28px;}
+.desk-tab{padding:12px 18px;font-size:14.5px;font-weight:600;color:var(--ink-faint);border-bottom:2.5px solid transparent;margin-bottom:-1.5px;transition:color 140ms var(--ease),border-color 140ms var(--ease);}
+.desk-tab:hover{color:var(--ink);}
+.desk-tab.active{color:var(--rust);border-color:var(--rust);}
+.desk-tab .count{font-family:var(--font-mono);font-size:11px;color:var(--ink-faint);margin-left:4px;}
+ 
+.admin-doctor-card{background:var(--card);border:1px solid var(--rule);border-radius:var(--radius-md);padding:18px 20px;margin-bottom:14px;}
+.admin-doctor-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;}
+.admin-doctor-top .doctor-info{flex-direction:row;gap:16px;flex-wrap:wrap;margin-top:8px;}
+.admin-doctor-actions{display:flex;gap:6px;flex-shrink:0;}
+.slots-block{margin-top:16px;padding-top:16px;border-top:1px dashed var(--rule);}
+.slots-block-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;}
+.slots-block-head span{font-size:11.5px;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-faint);font-family:var(--font-mono);}
+.slot-chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px;}
+.slot-chip-rm{display:inline-flex;align-items:center;gap:6px;font-family:var(--font-mono);font-size:12.5px;padding:6px 6px 6px 11px;background:var(--paper-alt);border-radius:var(--radius-pill);color:var(--ink-soft);}
+.slot-chip-rm button{display:flex;color:var(--ink-faint);padding:2px;border-radius:50%;}
+.slot-chip-rm button:hover{color:var(--danger);background:var(--danger-tint);}
+.slot-chip-rm .icon{width:12px;height:12px;}
+.slot-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;}
+.slot-add-row input[type="time"]{padding:8px 10px;border:1.5px solid var(--rule-strong);border-radius:var(--radius-sm);font-size:13.5px;font-family:var(--font-mono);}
+.slot-gen{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--ink-faint);}
+.slot-gen input[type="time"],.slot-gen select{padding:7px 9px;border:1.5px solid var(--rule-strong);border-radius:var(--radius-sm);font-size:12.5px;font-family:var(--font-mono);}
+ 
+.data-table-wrap{border:1px solid var(--rule);border-radius:var(--radius-md);overflow:hidden;background:var(--card);}
+.table-scroll{overflow-x:auto;}
+table.data-table{width:100%;border-collapse:collapse;min-width:640px;}
+.data-table th{text-align:left;font-family:var(--font-mono);font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-faint);font-weight:600;padding:13px 16px;background:var(--paper-alt);border-bottom:1px solid var(--rule);white-space:nowrap;}
+.data-table td{padding:13px 16px;border-bottom:1px solid var(--rule);font-size:14px;vertical-align:middle;}
+.data-table tr:last-child td{border-bottom:none;}
+.data-table tr:hover td{background:var(--paper-alt);}
+.data-table .cell-actions{display:flex;gap:6px;justify-content:flex-end;}
+.data-table .cell-mono{font-family:var(--font-mono);font-size:12.5px;color:var(--ink-soft);}
+.row-fade{color:var(--ink-faint);}
+ 
+.section-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:20px;}
+.section-toolbar h2{font-size:19px;}
+ 
+@media (max-width:700px){
+  .hero-inner{grid-template-columns:1fr;}
+  .hero-visual{height:260px;order:-1;}
+  .slip-mini{width:230px;}
+  .steps-row{grid-template-columns:1fr;}
+  .step{border-right:none;border-bottom:1px solid var(--rule);}
+  .step:last-child{border-bottom:none;}
+  .confirm-row{flex-direction:column;gap:2px;}
+  .confirm-row span:last-child{text-align:left;}
+  .slip-detail-grid{grid-template-columns:1fr;}
+  .admin-doctor-top{flex-direction:column;}
+  .wizard-card{padding:22px;}
+}
+ 
+/* ---------- Utilities (placed last so they win over equal-specificity component rules) ---------- */
+.flex-1{flex:1;}
+.text-faint{color:var(--ink-faint);}
+.text-danger{color:var(--danger);}
+.text-ink{color:var(--ink);}
+.fw-medium{font-weight:500;}
+.count-label{font-family:var(--font-mono);font-size:12px;color:var(--ink-faint);font-weight:400;}
+.hint-text{color:var(--ink-faint);font-size:13px;}
+.mono-label-block{font-size:11px;text-transform:uppercase;letter-spacing:0.05em;color:var(--ink-faint);font-family:var(--font-mono);margin-bottom:10px;}
+.flex-start-gap{display:flex;gap:12px;align-items:flex-start;}
+.flex-gap-12{display:flex;gap:12px;}
+.mb-18{margin-bottom:18px;}
+.mt-18{margin-top:18px;}
+.mt-28{margin-top:28px;}
+.field-narrow{max-width:220px;}
+.field-xnarrow{max-width:160px;}
+.stamp-lg{font-size:13px;padding:8px 16px;}
+.slot-chip-static{cursor:default;}
+.table-empty-cell{text-align:center;color:var(--ink-faint);padding:32px;}
+.skel-book-card{height:420px;max-width:640px;}
+.skel-slot{height:42px;border-radius:6px;}
+.skel-w-a{width:60%;}
+.skel-w-b{width:74%;}
+.skel-w-c{width:86%;}
+.skel-w-d{width:94%;}
+ 
+@media (prefers-reduced-motion:reduce){
+  *{animation-duration:0.001ms !important;animation-iteration-count:1 !important;transition-duration:0.001ms !important;}
+}
+</style>
+</head>
+<body>
+ 
+<header class="site-header">
+  <div class="container header-inner">
+    <a href="#/" class="brand" data-nav-link>
+      <svg class="brand-mark" viewBox="0 0 40 40" fill="none">
+        <circle cx="20" cy="20" r="18" stroke="#B6502C" stroke-width="2.2"/>
+        <circle cx="20" cy="20" r="13" stroke="#B6502C" stroke-width="1" stroke-dasharray="2 3" opacity="0.55"/>
+        <path d="M8 20h5l2-6 3 12 2-8 2 2h8" stroke="#F4F6F1" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      <span class="brand-text">
+        <span class="brand-name">HealthConnect</span>
+        <span class="brand-tag">Appointment desk</span>
+      </span>
+    </a>
+    <nav class="main-nav" id="mainNav">
+      <a href="#/" data-route="/" data-nav-link>Home</a>
+      <a href="#/doctors" data-route="/doctors" data-nav-link>Find a doctor</a>
+      <a href="#/book" data-route="/book" data-nav-link>Book a visit</a>
+      <a href="#/appointments" data-route="/appointments" data-nav-link>My appointments</a>
+    </nav>
+    <div class="header-actions">
+      <a href="#/admin" class="desk-link" data-route="/admin" data-nav-link>
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/></svg>
+        <span>Front Desk</span>
+      </a>
+      <button class="nav-toggle" id="navToggle" aria-label="Toggle menu">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+</header>
+ 
+<main id="viewRoot"></main>
+ 
+<footer class="site-footer">
+  <div class="container footer-inner">
+    <div class="footer-brand">
+      <svg viewBox="0 0 40 40" fill="none"><circle cx="20" cy="20" r="18" stroke="#B6502C" stroke-width="2.2"/><path d="M8 20h5l2-6 3 12 2-8 2 2h8" stroke="#EEF3ED" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      HealthConnect
+    </div>
+    <div class="footer-meta">RUNNING ON YOUR LOCAL API · SPRING BOOT</div>
+  </div>
+</footer>
+ 
+<div id="toastContainer" aria-live="polite"></div>
+<div id="modalRoot"></div>
+ 
+<script>
+(function(){
+"use strict";
+ 
+/* ============================================================
+   CONFIG
+   ============================================================ */
+var API_BASE = "http://localhost:8080/api";
+ 
+/* ============================================================
+   ICONS
+   ============================================================ */
+var ICONS = {
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 9.5h18"/><path d="M8 3v4M16 3v4"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/>',
+  phone:'<path d="M6.6 10.8c1.4 2.8 3.8 5.2 6.6 6.6l2.2-2.2c.3-.3.7-.4 1.1-.3 1.2.4 2.5.6 3.8.6.6 0 1.1.5 1.1 1.1v3.6c0 .6-.5 1.1-1.1 1.1C10.9 21.3 2.7 13.1 2.7 2.7 2.7 2.1 3.2 1.6 3.8 1.6h3.6c.6 0 1.1.5 1.1 1.1 0 1.3.2 2.6.6 3.8.1.4 0 .8-.3 1.1L6.6 10.8z"/>',
+  mail:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/>',
+  user:'<circle cx="12" cy="8.5" r="3.5"/><path d="M5 20c0-3.6 3.1-6.5 7-6.5s7 2.9 7 6.5"/>',
+  pulse:'<path d="M3 12h4l1.6-4.2L11 17l2-9 1.6 4.2H21"/>',
+  check:'<path d="M4 12.5l5 5L20 6.5"/>',
+  checkCircle:'<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.6 2.6L16.2 9"/>',
+  x:'<path d="M5 5l14 14M19 5L5 19"/>',
+  xCircle:'<circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/>',
+  chevronRight:'<path d="M9 5l7 7-7 7"/>',
+  chevronLeft:'<path d="M15 5l-7 7 7 7"/>',
+  chevronDown:'<path d="M5 9l7 7 7-7"/>',
+  search:'<circle cx="10.5" cy="10.5" r="6.5"/><path d="M20 20l-4.8-4.8"/>',
+  edit:'<path d="M4 16.5V20h3.5L18.8 8.7a1.8 1.8 0 000-2.5l-1-1a1.8 1.8 0 00-2.5 0L4 16.5z"/><path d="M13.3 6.7l3 3"/>',
+  trash:'<path d="M4 7h16"/><path d="M9 7V5a2 2 0 012-2h2a2 2 0 012 2v2"/><path d="M6 7l1 12a2 2 0 002 2h6a2 2 0 002-2l1-12"/><path d="M10 11v6M14 11v6"/>',
+  plus:'<path d="M12 4v16M4 12h16"/>',
+  arrowRight:'<path d="M4 12h15M13 6l6 6-6 6"/>',
+  shield:'<path d="M12 3l7 3v6c0 4.5-3 8-7 9-4-1-7-4.5-7-9V6l7-3z"/>',
+  alertTriangle:'<path d="M12 4l9.5 16.5H2.5L12 4z"/><path d="M12 10v4.2"/><circle cx="12" cy="17.3" r="1" fill="currentColor" stroke="none"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1" fill="currentColor" stroke="none"/>',
+  stethoscope:'<path d="M6 4v6a4 4 0 008 0V4"/><path d="M10 14v2a5 5 0 0010 0v-2.5"/><circle cx="20" cy="10.5" r="1.6"/>',
+  desk:'<path d="M3 10h18M5 10V6a1 1 0 011-1h12a1 1 0 011 1v4M4 10v9h16v-9"/><path d="M9 14h6"/>'
+};
+function icon(name, cls){
+  return '<svg class="icon '+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[name]||'')+'</svg>';
+}
+ 
+/* ============================================================
+   UTILS
+   ============================================================ */
+function escapeHtml(str){
+  if(str===null||str===undefined) return '';
+  return String(str).replace(/[&<>"']/g,function(c){
+    return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];
+  });
+}
+function todayStr(){
+  var d=new Date();
+  return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+}
+function formatDateLong(s){
+  if(!s) return '—';
+  var parts=s.split('-'); var d=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  return d.toLocaleDateString('en-US',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+}
+function formatDateShort(s){
+  if(!s) return '—';
+  var parts=s.split('-'); var d=new Date(parseInt(parts[0]),parseInt(parts[1])-1,parseInt(parts[2]));
+  return d.toLocaleDateString('en-US',{day:'numeric',month:'short',year:'numeric'});
+}
+function formatTime12(hhmm){
+  if(!hhmm) return '—';
+  var bits=hhmm.split(':'); var h=parseInt(bits[0],10); var m=bits[1]||'00';
+  var suffix=h>=12?'PM':'AM'; var h12=h%12; if(h12===0)h12=12;
+  return h12+':'+m+' '+suffix;
+}
+function isPastDate(s){
+  if(!s) return false;
+  return s < todayStr();
+}
+function getInitials(name){
+  if(!name) return '?';
+  var clean=name.replace(/^Dr\.?\s+/i,'').trim();
+  var parts=clean.split(/\s+/).filter(Boolean);
+  if(parts.length===0) return '?';
+  if(parts.length===1) return parts[0].slice(0,2).toUpperCase();
+  return (parts[0][0]+parts[parts.length-1][0]).toUpperCase();
+}
+var AVATAR_CLASS_COUNT=6;
+function avatarClass(name){
+  var str=name||'?'; var hash=0;
+  for(var i=0;i<str.length;i++){ hash=str.charCodeAt(i)+((hash<<5)-hash); }
+  return 'avatar-'+(Math.abs(hash)%AVATAR_CLASS_COUNT);
+}
+function validEmail(str){
+  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(str||'');
+}
+function pad4(n){
+  return String(n).padStart(4,'0');
+}
+function debounce(fn,wait){
+  var t; return function(){ var a=arguments,ctx=this; clearTimeout(t); t=setTimeout(function(){fn.apply(ctx,a);},wait); };
+}
+function setDeep(obj,path,value){
+  var parts=path.split('.'); var cur=obj;
+  for(var i=0;i<parts.length-1;i++){ cur=cur[parts[i]]; }
+  cur[parts[parts.length-1]]=value;
+}
+function getDeep(obj,path){
+  return path.split('.').reduce(function(c,k){ return c==null?c:c[k]; },obj);
+}
+ 
+/* ============================================================
+   API LAYER
+   ============================================================ */
+function apiRequest(path,options){
+  options=options||{};
+  var url=API_BASE+path;
+  var fetchOpts={
+    method:options.method||'GET',
+    headers:Object.assign({'Content-Type':'application/json'},options.headers||{})
+  };
+  if(options.body!==undefined){ fetchOpts.body=JSON.stringify(options.body); }
+  return fetch(url,fetchOpts).catch(function(){
+    var err={networkError:true,message:'Could not reach the API at '+API_BASE+'. Is the backend running?'};
+    throw err;
+  }).then(function(res){
+    return res.text().then(function(text){
+      var body=null;
+      if(text){ try{ body=JSON.parse(text); }catch(e){ body=text; } }
+      if(!res.ok){
+        var err={status:res.status,body:body};
+        err.message=(body&&typeof body==='object'&&body.error)?body.error:('Request failed ('+res.status+')');
+        throw err;
+      }
+      return body;
+    });
+  });
+}
+var api={
+  get:function(p){ return apiRequest(p); },
+  post:function(p,d){ return apiRequest(p,{method:'POST',body:d}); },
+  put:function(p,d){ return apiRequest(p,{method:'PUT',body:d}); },
+  del:function(p){ return apiRequest(p,{method:'DELETE'}); }
+};
+ 
+/* ============================================================
+   TOASTS
+   ============================================================ */
+function showToast(type,message){
+  var container=document.getElementById('toastContainer');
+  var el=document.createElement('div');
+  el.className='toast toast-'+type;
+  var iconName= type==='success'?'checkCircle': type==='error'?'alertTriangle':'info';
+  el.innerHTML=
+    '<span class="toast-icon">'+icon(iconName)+'</span>'+
+    '<span class="toast-msg">'+escapeHtml(message)+'</span>'+
+    '<button class="toast-close" aria-label="Dismiss">'+icon('x')+'</button>';
+  container.appendChild(el);
+  requestAnimationFrame(function(){ el.classList.add('show'); });
+  var timer=setTimeout(function(){ dismissToast(el); },4500);
+  el.querySelector('.toast-close').addEventListener('click',function(){ clearTimeout(timer); dismissToast(el); });
+}
+function dismissToast(el){
+  el.classList.remove('show'); el.classList.add('hide');
+  setTimeout(function(){ if(el.parentNode) el.parentNode.removeChild(el); },220);
+}
+function apiErrorToast(err,fallback){
+  var msg=(err&&err.message)?err.message:(fallback||'Something went wrong. Please try again.');
+  showToast('error',msg);
+}
+ 
+/* ============================================================
+   MODAL
+   ============================================================ */
+var modalToken=0;
+function openModal(html,onClose){
+  var root=document.getElementById('modalRoot');
+  var myToken=++modalToken;
+  root.innerHTML='<div class="modal-backdrop"><div class="modal-panel" role="dialog" aria-modal="true">'+html+'</div></div>';
+  document.body.classList.add('modal-open');
+  root._onClose=onClose||null;
+  root._token=myToken;
+  var backdrop=root.querySelector('.modal-backdrop');
+  requestAnimationFrame(function(){ backdrop.classList.add('show'); });
+  backdrop.addEventListener('click',function(e){ if(e.target===backdrop) closeModal(); });
+  var firstInput=root.querySelector('input,select,textarea,button.btn-primary');
+  if(firstInput) setTimeout(function(){ firstInput.focus(); },80);
+}
+function closeModal(){
+  var root=document.getElementById('modalRoot');
+  var backdrop=root.querySelector('.modal-backdrop');
+  if(!backdrop) return;
+  var myToken=root._token;
+  backdrop.classList.remove('show');
+  document.body.classList.remove('modal-open');
+  var cb=root._onClose;
+  setTimeout(function(){
+    // Only clear if no newer modal has opened in the meantime.
+    if(root._token===myToken){ root.innerHTML=''; }
+    if(cb) cb();
+  },180);
+}
+function openConfirmModal(opts){
+  var html=
+    '<div class="modal-head"><div><h3>'+escapeHtml(opts.title)+'</h3><p>'+escapeHtml(opts.body)+'</p></div>'+
+    '<button class="modal-close" data-modal-close>'+icon('x')+'</button></div>'+
+    '<div class="modal-actions modal-actions-tight">'+
+    '<button class="btn btn-outline" data-modal-close>'+escapeHtml(opts.cancelLabel||'Never mind')+'</button>'+
+    '<button class="btn '+(opts.danger?'btn-danger':'btn-primary')+'" id="confirmModalBtn">'+escapeHtml(opts.confirmLabel||'Confirm')+'</button>'+
+    '</div>';
+  openModal(html);
+  document.getElementById('confirmModalBtn').addEventListener('click',function(){
+    closeModal();
+    opts.onConfirm();
+  });
+}
+ 
+/* ============================================================
+   STATE
+   ============================================================ */
+var state={
+  route:'/',
+  doctors:[], doctorsLoaded:false,
+  patients:[], patientsLoaded:false,
+  allAppointments:[], allAppointmentsLoaded:false,
+  adminTab:'doctors',
+  booking:{ doctorId:null, date:'', slot:'', name:'', email:'', phone:'', age:'', step:1, bookedSlotsForDate:{}, slotsLoading:false, lastBooked:null },
+  myAppointments:{ email:'', results:[], searched:false, loading:false },
+  filters:{ doctorsSearch:'', doctorsSpecialty:'', adminDoctorsSearch:'', adminPatientsSearch:'', adminApptStatus:'ALL', adminApptSearch:'' }
+};
+ 
+function invalidateDoctors(){ state.doctorsLoaded=false; }
+function invalidatePatients(){ state.patientsLoaded=false; }
+function invalidateAppointments(){ state.allAppointmentsLoaded=false; }
+ 
+function ensureDoctors(force){
+  if(state.doctorsLoaded && !force) return Promise.resolve(state.doctors);
+  return api.get('/doctors').then(function(list){
+    state.doctors=list||[]; state.doctorsLoaded=true; return state.doctors;
+  });
+}
+function ensurePatients(force){
+  if(state.patientsLoaded && !force) return Promise.resolve(state.patients);
+  return api.get('/patients').then(function(list){
+    state.patients=list||[]; state.patientsLoaded=true; return state.patients;
+  });
+}
+function ensureAllAppointments(force){
+  if(state.allAppointmentsLoaded && !force) return Promise.resolve(state.allAppointments);
+  return api.get('/appointments').then(function(list){
+    state.allAppointments=list||[]; state.allAppointmentsLoaded=true; return state.allAppointments;
+  });
+}
+ 
+/* ============================================================
+   SHARED UI PARTIALS
+   ============================================================ */
+function skeletonGrid(n){
+  var out='<div class="skeleton-grid">';
+  for(var i=0;i<n;i++){ out+='<div class="skel skel-card"></div>'; }
+  return out+'</div>';
+}
+function skeletonLines(n,w){
+  var out='';
+  var widths=['skel-w-a','skel-w-b','skel-w-c','skel-w-d'];
+  for(var i=0;i<n;i++){ out+='<div class="skel skel-line '+widths[i%widths.length]+'"></div>'; }
+  return out;
+}
+function emptyState(opts){
+  return '<div class="state-block'+(opts.error?' state-error':'')+'">'+
+    '<div class="icon-wrap">'+icon(opts.icon||'info')+'</div>'+
+    '<h3>'+escapeHtml(opts.title)+'</h3>'+
+    '<p>'+escapeHtml(opts.body)+'</p>'+
+    (opts.actionHtml||'')+
+    '</div>';
+}
+function statusStampHtml(status,extraCls){
+  var cls= status==='BOOKED'?'stamp-booked':'stamp-cancelled';
+  return '<span class="stamp '+cls+' '+(extraCls||'')+'">'+escapeHtml(status)+'</span>';
+}
+function doctorAvatarHtml(name,size){
+  return '<span class="avatar '+avatarClass(name)+(size==='lg'?' avatar-lg':'')+'">'+escapeHtml(getInitials(name))+'</span>';
+}
+function doctorCardHtml(d){
+  var slotCount=(d.availableSlots||[]).length;
+  return '<div class="doctor-card">'+
+    '<div class="doctor-card-top">'+
+      doctorAvatarHtml(d.name)+
+      '<div><div class="doctor-name">'+escapeHtml(d.name)+'</div><div class="doctor-specialty">'+escapeHtml(d.specialty)+'</div></div>'+
+    '</div>'+
+    '<div class="doctor-info">'+
+      '<span>'+icon('mail')+escapeHtml(d.email||'—')+'</span>'+
+      '<span>'+icon('phone')+escapeHtml(d.phone||'—')+'</span>'+
+      '<span>'+icon('clock')+slotCount+' slot'+(slotCount===1?'':'s')+' per day</span>'+
+    '</div>'+
+    '<div class="doctor-card-actions">'+
+      '<button class="btn btn-outline btn-sm" data-action="view-doctor" data-id="'+d.id+'">Details</button>'+
+      '<button class="btn btn-primary btn-sm flex-1" data-action="book-doctor" data-id="'+d.id+'">Book a visit '+icon('arrowRight')+'</button>'+
+    '</div>'+
+  '</div>';
+}
+ 
+/* ============================================================
+   ROUTER
+   ============================================================ */
+function parseRoute(){
+  var h=location.hash.replace(/^#/,'')||'/';
+  return h.split('?')[0];
+}
+function updateActiveNav(route){
+  document.querySelectorAll('[data-route]').forEach(function(a){
+    a.classList.toggle('active', a.getAttribute('data-route')===route);
+  });
+}
+function closeMobileNav(){
+  document.getElementById('mainNav').classList.remove('open');
+  document.body.classList.remove('nav-open');
+}
+var VIEW_RENDERERS={};
+function router(){
+  var route=parseRoute();
+  state.route=route;
+  updateActiveNav(route);
+  closeMobileNav();
+  var root=document.getElementById('viewRoot');
+  root.classList.remove('view-enter');
+  var renderer=VIEW_RENDERERS[route]||renderNotFound;
+  renderer(root);
+  window.scrollTo({top:0,behavior:'auto'});
+  requestAnimationFrame(function(){ root.classList.add('view-enter'); });
+}
+window.addEventListener('hashchange',router);
+ 
+function renderNotFound(root){
+  root.innerHTML='<div class="container section">'+emptyState({icon:'search',title:'Page not found',body:"That page doesn't exist. Head back to the home page.",actionHtml:'<a href="#/" class="btn btn-primary">Go home</a>'})+'</div>';
+}
+ 
+/* ============================================================
+   VIEW: HOME
+   ============================================================ */
+function renderHome(root){
+  root.innerHTML=
+  '<section class="hero"><div class="container hero-inner">'+
+    '<div class="hero-content">'+
+      '<span class="eyebrow">Appointment desk</span>'+
+      '<h1>Every visit,<br><em>accounted for.</em></h1>'+
+      '<p class="hero-lead">Search by specialty, hold a real open slot, and walk in with a confirmed appointment — no phone tag, no guessing who has time for you.</p>'+
+      '<div class="hero-actions">'+
+        '<a href="#/book" class="btn btn-primary btn-lg">Book a visit '+icon('arrowRight')+'</a>'+
+        '<a href="#/doctors" class="btn btn-outline btn-lg">Find a doctor</a>'+
+      '</div>'+
+      '<div class="hero-stats" id="heroStats">'+
+        '<div class="hero-stat"><b>—</b><span>Doctors listed</span></div>'+
+        '<div class="hero-stat"><b>—</b><span>Specialties</span></div>'+
+        '<div class="hero-stat"><b>—</b><span>Visits booked</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="hero-visual"><div class="slip-stack">'+
+      '<div class="slip-mini"><div class="slip-mini-top"><div><div class="slip-mini-doc">Dr. Meera Nair</div><div class="slip-mini-spec">Cardiology</div></div>'+statusStampHtml('BOOKED')+'</div><div class="slip-mini-meta">'+icon('calendar')+' Fri, 4 Sep '+icon('clock')+' 4:30 PM</div><div class="slip-mini-no">SLIP · 000441</div></div>'+
+      '<div class="slip-mini"><div class="slip-mini-top"><div><div class="slip-mini-doc">Dr. Arjun Rao</div><div class="slip-mini-spec">Dermatology</div></div>'+statusStampHtml('BOOKED')+'</div><div class="slip-mini-meta">'+icon('calendar')+' Mon, 7 Sep '+icon('clock')+' 11:00 AM</div><div class="slip-mini-no">SLIP · 000442</div></div>'+
+      '<div class="slip-mini"><div class="slip-mini-top"><div><div class="slip-mini-doc">Dr. Farah Khan</div><div class="slip-mini-spec">Pediatrics</div></div>'+statusStampHtml('BOOKED')+'</div><div class="slip-mini-meta">'+icon('calendar')+' Tue, 8 Sep '+icon('clock')+' 9:15 AM</div><div class="slip-mini-no">SLIP · 000443</div></div>'+
+    '</div></div>'+
+  '</div></section>'+
+ 
+  '<div class="container"><div class="grommet-rule"><span></span><span></span><span></span></div></div>'+
+ 
+  '<section><div class="container">'+
+    '<div class="section-head"><span class="eyebrow">How it works</span><h2>Three steps, no waiting room</h2></div>'+
+    '<div class="steps-row">'+
+      '<div class="step"><span class="step-num">01</span><h3>Search</h3><p>Filter doctors by specialty and see their real daily slots.</p></div>'+
+      '<div class="step"><span class="step-num">02</span><h3>Pick a time</h3><p>Choose an open slot on the date that works for you.</p></div>'+
+      '<div class="step"><span class="step-num">03</span><h3>Confirm</h3><p>Add your details and get a slip you can rely on.</p></div>'+
+    '</div>'+
+  '</div></section>'+
+ 
+  '<section><div class="container" id="specialtiesSection"></div></section>'+
+ 
+  '<section class="cta-banner"><div class="container cta-inner">'+
+    '<div><h2>Ready when you are.</h2><p>It takes about a minute to hold your slot.</p></div>'+
+    '<a href="#/book" class="btn btn-primary btn-lg">Book your visit</a>'+
+  '</div></section>';
+ 
+  Promise.all([ensureDoctors(), ensureAllAppointments()]).then(function(res){
+    var doctors=res[0], appts=res[1];
+    var specialties=Array.from(new Set(doctors.map(function(d){return d.specialty;}).filter(Boolean)));
+    var statsEl=document.getElementById('heroStats');
+    if(statsEl){
+      statsEl.innerHTML=
+        '<div class="hero-stat"><b>'+doctors.length+'</b><span>Doctor'+(doctors.length===1?'':'s')+' listed</span></div>'+
+        '<div class="hero-stat"><b>'+specialties.length+'</b><span>Specialt'+(specialties.length===1?'y':'ies')+'</span></div>'+
+        '<div class="hero-stat"><b>'+appts.filter(function(a){return a.status==='BOOKED';}).length+'</b><span>Visits booked</span></div>';
+    }
+    var specSection=document.getElementById('specialtiesSection');
+    if(specSection){
+      if(specialties.length){
+        specSection.innerHTML=
+          '<div class="section-head"><span class="eyebrow">Browse</span><h2>Find care by specialty</h2></div>'+
+          '<div class="specialty-pills">'+specialties.map(function(s){
+            return '<a href="#/doctors" class="specialty-pill" data-action="filter-specialty" data-specialty="'+escapeHtml(s)+'">'+escapeHtml(s)+'</a>';
+          }).join('')+'</div>';
+      } else {
+        specSection.innerHTML='';
+      }
+    }
+  }).catch(function(){
+    var statsEl=document.getElementById('heroStats');
+    if(statsEl) statsEl.innerHTML='';
+  });
+}
+VIEW_RENDERERS['/']=renderHome;
+ 
+/* ============================================================
+   VIEW: DOCTORS
+   ============================================================ */
+function renderDoctors(root){
+  root.innerHTML=
+    '<div class="container page-head"><span class="eyebrow">Directory</span><h1>Find a doctor</h1><p>Browse everyone on the roster and see how many slots they open each day.</p></div>'+
+    '<div class="container section-tight" id="doctorsBody">'+skeletonGrid(6)+'</div>';
+ 
+  ensureDoctors().then(function(){
+    renderDoctorsList();
+  }).catch(function(err){
+    document.getElementById('doctorsBody').innerHTML=emptyState({icon:'alertTriangle',error:true,title:"Couldn't load doctors",body:err.message||'Check that your backend is running and try again.'});
+  });
+}
+VIEW_RENDERERS['/doctors']=renderDoctors;
+ 
+function renderDoctorsList(){
+  var body=document.getElementById('doctorsBody');
+  if(!body) return;
+  var specialties=Array.from(new Set(state.doctors.map(function(d){return d.specialty;}).filter(Boolean))).sort();
+  var f=state.filters;
+  var filtered=state.doctors.filter(function(d){
+    var matchesText = !f.doctorsSearch || (d.name+' '+d.specialty).toLowerCase().indexOf(f.doctorsSearch.toLowerCase())>-1;
+    var matchesSpec = !f.doctorsSpecialty || d.specialty===f.doctorsSpecialty;
+    return matchesText && matchesSpec;
+  });
+ 
+  var toolbarHtml=
+    '<div class="toolbar">'+
+      '<div class="search-field">'+icon('search')+'<input type="text" id="doctorsSearchInput" placeholder="Search by name or specialty" value="'+escapeHtml(f.doctorsSearch)+'"></div>'+
+      '<div class="select-field"><select id="doctorsSpecialtySelect">'+
+        '<option value="">All specialties</option>'+
+        specialties.map(function(s){ return '<option value="'+escapeHtml(s)+'"'+(f.doctorsSpecialty===s?' selected':'')+'>'+escapeHtml(s)+'</option>'; }).join('')+
+      '</select></div>'+
+    '</div>';
+ 
+  if(state.doctors.length===0){
+    body.innerHTML=emptyState({icon:'stethoscope',title:'No doctors listed yet',body:'Add your first doctor from the Front Desk to start taking bookings.',actionHtml:'<a href="#/admin" class="btn btn-primary">Go to Front Desk</a>'});
+    return;
+  }
+ 
+  var listHtml = filtered.length
+    ? '<div class="doctor-grid" id="doctorsGrid">'+filtered.map(doctorCardHtml).join('')+'</div>'
+    : '<div id="doctorsGrid">'+emptyState({icon:'search',title:'No matches',body:'Try a different name or specialty.'})+'</div>';
+ 
+  body.innerHTML=toolbarHtml+listHtml;
+ 
+  document.getElementById('doctorsSearchInput').addEventListener('input',debounce(function(e){
+    state.filters.doctorsSearch=e.target.value; renderDoctorsListPreserveFocus();
+  },120));
+  document.getElementById('doctorsSpecialtySelect').addEventListener('change',function(e){
+    state.filters.doctorsSpecialty=e.target.value; renderDoctorsList();
+  });
+}
+function renderDoctorsListPreserveFocus(){
+  var grid=document.getElementById('doctorsGrid');
+  var f=state.filters;
+  var filtered=state.doctors.filter(function(d){
+    var matchesText = !f.doctorsSearch || (d.name+' '+d.specialty).toLowerCase().indexOf(f.doctorsSearch.toLowerCase())>-1;
+    var matchesSpec = !f.doctorsSpecialty || d.specialty===f.doctorsSpecialty;
+    return matchesText && matchesSpec;
+  });
+  if(!grid) return;
+  grid.className='doctor-grid';
+  grid.innerHTML = filtered.length ? filtered.map(doctorCardHtml).join('') : emptyState({icon:'search',title:'No matches',body:'Try a different name or specialty.'});
+}
+ 
+function openDoctorDetailModal(id){
+  var d=state.doctors.find(function(x){ return String(x.id)===String(id); });
+  if(!d) return;
+  var slots=(d.availableSlots||[]);
+  var html=
+    '<div class="modal-head">'+
+      '<div class="flex-start-gap">'+doctorAvatarHtml(d.name,'lg')+
+      '<div><h3>'+escapeHtml(d.name)+'</h3><p>'+escapeHtml(d.specialty)+'</p></div></div>'+
+      '<button class="modal-close" data-modal-close>'+icon('x')+'</button>'+
+    '</div>'+
+    '<div class="modal-body">'+
+      '<div class="doctor-info mb-18">'+
+        '<span>'+icon('mail')+escapeHtml(d.email||'—')+'</span>'+
+        '<span>'+icon('phone')+escapeHtml(d.phone||'—')+'</span>'+
+      '</div>'+
+      '<div class="mono-label-block">Daily slots ('+slots.length+')</div>'+
+      (slots.length ? '<div class="slot-grid">'+slots.map(function(s){ return '<div class="slot-chip slot-chip-static">'+formatTime12(s)+'</div>'; }).join('')+'</div>' : '<p class="hint-text">No slots configured yet.</p>')+
+    '</div>'+
+    '<div class="modal-actions"><button class="btn btn-primary btn-block" data-action="book-doctor" data-id="'+d.id+'" data-close-modal="1">Book with '+escapeHtml(d.name.replace(/^Dr\.?\s+/i,''))+' '+icon('arrowRight')+'</button></div>';
+  openModal(html);
+}
+ 
+/* ============================================================
+   VIEW: BOOK (wizard)
+   ============================================================ */
+function resetBookingIfDoctorMissing(){
+  if(state.booking.doctorId && !state.doctors.find(function(d){ return String(d.id)===String(state.booking.doctorId); })){
+    state.booking.doctorId=null;
+  }
+}
+function renderBook(root){
+  root.innerHTML='<div class="container page-head"><span class="eyebrow">New booking</span><h1>Book a visit</h1></div><div class="container section-tight" id="bookBody"><div class="skel skel-card skel-book-card"></div></div>';
+  ensureDoctors().then(function(){
+    resetBookingIfDoctorMissing();
+    if(state.booking.doctorId && !state.booking.step){ state.booking.step=2; }
+    if(state.booking.doctorId && state.booking.step===1){ state.booking.step=2; }
+    renderBookBody();
+  }).catch(function(err){
+    document.getElementById('bookBody').innerHTML=emptyState({icon:'alertTriangle',error:true,title:"Couldn't load doctors",body:err.message||'Check your backend and try again.'});
+  });
+}
+VIEW_RENDERERS['/book']=renderBook;
+ 
+function wizardProgressHtml(currentStep){
+  var steps=[{n:1,label:'Doctor'},{n:2,label:'Date & time'},{n:3,label:'Your details'},{n:4,label:'Confirm'}];
+  return '<div class="wizard-progress">'+steps.map(function(s){
+    var cls = s.n<currentStep ? 'done' : (s.n===currentStep ? 'active' : '');
+    var inner = s.n<currentStep ? icon('check') : s.n;
+    return '<div class="wizard-step-node '+cls+'"><div class="wizard-step-circle">'+inner+'</div><div class="wizard-step-label">'+s.label+'</div></div>';
+  }).join('')+'</div>';
+}
+ 
+function renderBookBody(){
+  var body=document.getElementById('bookBody');
+  if(!body) return;
+  var b=state.booking;
+ 
+  if(b.step===5){
+    body.innerHTML=wizardProgressHtml(5)+bookingSuccessHtml();
+    return;
+  }
+ 
+  var stepHtml='';
+  if(b.step===1) stepHtml=bookingStep1Html();
+  else if(b.step===2) stepHtml=bookingStep2Html();
+  else if(b.step===3) stepHtml=bookingStep3Html();
+  else if(b.step===4) stepHtml=bookingStep4Html();
+ 
+  body.innerHTML=wizardProgressHtml(b.step)+stepHtml;
+  // NOTE: no automatic loadSlotAvailability() call here on purpose.
+  // Calling it unconditionally whenever step===2 && date is set caused
+  // synchronous infinite recursion: loadSlotAvailability() sets
+  // slotsLoading and calls renderBookBody(), which (with this block
+  // present) called loadSlotAvailability() again before the fetch even
+  // resolved - forever, until the call stack overflowed. That's why
+  // nothing appeared after picking a date.
+  // Loading is triggered explicitly instead, exactly where doctorId/date
+  // actually change: the 'wizard-date-change' change listener below, and
+  // the error-recovery path in submitBooking() - both already call it
+  // correctly, so nothing else needed to change.
+}
+ 
+function selectedDoctor(){
+  return state.doctors.find(function(d){ return String(d.id)===String(state.booking.doctorId); });
+}
+ 
+function bookingStep1Html(){
+  if(state.doctors.length===0){
+    return '<div class="wizard-card">'+emptyState({icon:'stethoscope',title:'No doctors listed yet',body:'Add a doctor from the Front Desk before booking a visit.',actionHtml:'<a href="#/admin" class="btn btn-primary">Go to Front Desk</a>'})+'</div>';
+  }
+  return '<div class="wizard-card">'+
+    '<h2>Choose a doctor</h2><p class="wizard-sub">Pick who you\'d like to see.</p>'+
+    '<div class="mini-doctor-pick">'+
+    state.doctors.map(function(d){
+      return '<div class="mini-doctor-row" data-action="wizard-select-doctor" data-id="'+d.id+'" role="button" tabindex="0">'+
+        doctorAvatarHtml(d.name)+
+        '<div class="flex-1"><div class="doctor-name">'+escapeHtml(d.name)+'</div><div class="doctor-specialty">'+escapeHtml(d.specialty)+'</div></div>'+
+        icon('chevronRight')+
+      '</div>';
+    }).join('')+
+    '</div></div>';
+}
+ 
+function bookingStep2Html(){
+  var b=state.booking, d=selectedDoctor();
+  if(!d) return bookingStep1Html();
+  var min=todayStr();
+  var slotsHtml='';
+  if(!b.date){
+    slotsHtml='<p class="hint-text mt-18">Pick a date to see open slots.</p>';
+  } else if(b.slotsLoading){
+    slotsHtml='<div class="slot-grid mt-18">'+skeletonLines(0)+[1,2,3,4,5,6].map(function(){return '<div class="skel skel-slot"></div>';}).join('')+'</div>';
+  } else if((d.availableSlots||[]).length===0){
+    slotsHtml='<p class="hint-text mt-18">This doctor hasn\'t set up any daily slots yet. Try another doctor.</p>';
+  } else {
+    slotsHtml='<div class="slot-grid mt-18">'+d.availableSlots.map(function(s){
+      var taken=b.bookedSlotsForDate[s];
+      var sel = b.slot===s;
+      return '<button type="button" class="slot-chip'+(sel?' selected':'')+'" '+(taken?'disabled':'')+' data-action="wizard-select-slot" data-slot="'+s+'">'+formatTime12(s)+'</button>';
+    }).join('')+'</div>';
+  }
+  return '<div class="wizard-card">'+
+    '<div class="change-doctor-note">'+doctorAvatarHtml(d.name)+' Seeing <b>'+escapeHtml(d.name)+'</b> · '+escapeHtml(d.specialty)+'<button data-action="wizard-change-doctor">Change</button></div>'+
+    '<h2>Pick a date &amp; time</h2><p class="wizard-sub">Booked slots are greyed out.</p>'+
+    '<div class="field field-narrow"><label for="bookingDateInput">Date</label>'+
+    '<input type="date" id="bookingDateInput" data-bind="booking.date" data-action-change="wizard-date-change" min="'+min+'" value="'+escapeHtml(b.date)+'"></div>'+
+    slotsHtml+
+    '<div class="wizard-actions">'+
+      '<button class="btn btn-ghost" data-action="wizard-back">'+icon('chevronLeft')+' Back</button>'+
+      '<button class="btn btn-primary" data-action="wizard-next" '+(!(b.date&&b.slot)?'disabled':'')+'>Next '+icon('chevronRight')+'</button>'+
+    '</div>'+
+  '</div>';
+}
+ 
+function bookingStep3Html(){
+  var b=state.booking, d=selectedDoctor();
+  return '<div class="wizard-card">'+
+    '<div class="change-doctor-note">'+icon('calendar')+' '+formatDateShort(b.date)+' at '+formatTime12(b.slot)+' with <b>'+escapeHtml(d?d.name:'')+'</b><button data-action="wizard-goto-2">Change</button></div>'+
+    '<h2>Your details</h2><p class="wizard-sub">We\'ll use this to confirm and reach you if plans change.</p>'+
+    '<div class="field"><label for="fName">Full name</label><input type="text" id="fName" data-bind="booking.name" value="'+escapeHtml(b.name)+'" placeholder="e.g. Ananya Sharma"><div class="field-error" data-error-for="name"></div></div>'+
+    '<div class="field-row">'+
+      '<div class="field"><label for="fEmail">Email</label><input type="email" id="fEmail" data-bind="booking.email" value="'+escapeHtml(b.email)+'" placeholder="you@example.com"><div class="field-error" data-error-for="email"></div></div>'+
+      '<div class="field"><label for="fPhone">Phone</label><input type="tel" id="fPhone" data-bind="booking.phone" value="'+escapeHtml(b.phone)+'" placeholder="10-digit number"><div class="field-error" data-error-for="phone"></div></div>'+
+    '</div>'+
+    '<div class="field field-xnarrow"><label for="fAge">Age</label><input type="number" min="0" max="120" id="fAge" data-bind="booking.age" value="'+escapeHtml(b.age)+'" placeholder="e.g. 29"><div class="field-error" data-error-for="age"></div></div>'+
+    '<p class="field-hint">Booked with us before using this email? We\'ll update your saved details with what you enter here.</p>'+
+    '<div class="wizard-actions">'+
+      '<button class="btn btn-ghost" data-action="wizard-back">'+icon('chevronLeft')+' Back</button>'+
+      '<button class="btn btn-primary" data-action="wizard-validate-details">Next '+icon('chevronRight')+'</button>'+
+    '</div>'+
+  '</div>';
+}
+ 
+function bookingStep4Html(){
+  var b=state.booking, d=selectedDoctor();
+  return '<div class="wizard-card">'+
+    '<h2>Confirm booking</h2><p class="wizard-sub">Check the details below before you confirm.</p>'+
+    '<div class="confirm-summary">'+
+      '<div class="confirm-row"><span>Doctor</span><span>'+escapeHtml(d?d.name:'')+' · '+escapeHtml(d?d.specialty:'')+'</span></div>'+
+      '<div class="confirm-row"><span>Date</span><span>'+formatDateLong(b.date)+'</span></div>'+
+      '<div class="confirm-row"><span>Time</span><span>'+formatTime12(b.slot)+'</span></div>'+
+      '<div class="confirm-row"><span>Patient</span><span>'+escapeHtml(b.name)+'</span></div>'+
+      '<div class="confirm-row"><span>Email</span><span>'+escapeHtml(b.email)+'</span></div>'+
+      '<div class="confirm-row"><span>Phone</span><span>'+escapeHtml(b.phone)+'</span></div>'+
+      '<div class="confirm-row"><span>Age</span><span>'+escapeHtml(String(b.age))+'</span></div>'+
+    '</div>'+
+    '<div class="wizard-actions">'+
+      '<button class="btn btn-ghost" data-action="wizard-back">'+icon('chevronLeft')+' Back</button>'+
+      '<button class="btn btn-primary" id="confirmBookingBtn" data-action="wizard-submit">Confirm booking '+icon('check')+'</button>'+
+    '</div>'+
+  '</div>';
+}
+ 
+function bookingSuccessHtml(){
+  var b=state.booking, appt=b.lastBooked;
+  if(!appt) return '';
+  return '<div class="wizard-card success-block">'+
+    '<div class="success-stamp-wrap"><span class="stamp stamp-booked stamp-pop stamp-lg">'+icon('checkCircle')+' Booking confirmed</span></div>'+
+    '<h2>You\'re on the books.</h2>'+
+    '<p>Keep this slip — you can look it up anytime under My appointments.</p>'+
+    '<div class="slip-card">'+
+      '<div class="slip-card-top">'+
+        '<div><div class="doctor-name">'+escapeHtml(appt.doctor?appt.doctor.name:'')+'</div><div class="doctor-specialty">'+escapeHtml(appt.doctor?appt.doctor.specialty:'')+'</div></div>'+
+        statusStampHtml(appt.status)+
+      '</div>'+
+      '<div class="slip-tear"></div>'+
+      '<dl class="slip-detail-grid">'+
+        '<div><dt>Date</dt><dd>'+formatDateLong(appt.appointmentDate)+'</dd></div>'+
+        '<div><dt>Time</dt><dd>'+formatTime12(appt.timeSlot)+'</dd></div>'+
+        '<div><dt>Patient</dt><dd>'+escapeHtml(appt.patient?appt.patient.name:'')+'</dd></div>'+
+        '<div><dt>Contact</dt><dd class="fw-medium">'+escapeHtml(appt.patient?appt.patient.email:'')+'</dd></div>'+
+      '</dl>'+
+      '<div class="slip-tear"></div>'+
+      '<div class="slip-number">SLIP · '+pad4(appt.id)+'</div>'+
+    '</div>'+
+    '<div class="success-actions">'+
+      '<button class="btn btn-outline" data-action="wizard-restart">Book another visit</button>'+
+      '<a href="#/appointments" class="btn btn-primary" data-action="wizard-goto-my-appts">View my appointments '+icon('arrowRight')+'</a>'+
+    '</div>'+
+  '</div>';
+}
+ 
+function loadSlotAvailability(){
+  var b=state.booking;
+  if(!b.doctorId||!b.date) return;
+  b.slotsLoading=true; b.slot='';
+  renderBookBody();
+  api.get('/appointments/doctor/'+b.doctorId).then(function(appts){
+    var booked={};
+    (appts||[]).forEach(function(a){ if(a.status==='BOOKED' && a.appointmentDate===b.date){ booked[a.timeSlot]=true; } });
+    b.bookedSlotsForDate=booked;
+  }).catch(function(){
+    b.bookedSlotsForDate={};
+    showToast('error','Could not check slot availability — showing all slots as open.');
+  }).then(function(){
+    b.slotsLoading=false;
+    renderBookBody();
+  });
+}
+ 
+function validateBookingDetails(){
+  var b=state.booking, errors={};
+  if(!b.name || !b.name.trim()) errors.name='Your name is required';
+  if(!b.email || !b.email.trim()) errors.email='Your email is required';
+  else if(!validEmail(b.email.trim())) errors.email='Enter a valid email';
+  if(!b.phone || !b.phone.trim()) errors.phone='Patient phone is required';
+  if(b.age===''||b.age===null||b.age===undefined) errors.age='Patient age is required';
+  else if(isNaN(b.age)||Number(b.age)<0||Number(b.age)>120) errors.age='Enter a valid age';
+  return errors;
+}
+function showFieldErrors(errors){
+  var anyShown=false;
+  Object.keys(errors).forEach(function(k){
+    var el=document.querySelector('[data-error-for="'+k+'"]');
+    if(el){ el.textContent=errors[k]; anyShown=true; }
+    var input=document.querySelector('[data-bind="booking.'+k+'"]');
+    if(input) input.classList.add('invalid');
+  });
+  return anyShown;
+}
+function clearFieldErrors(){
+  document.querySelectorAll('.field-error').forEach(function(el){ el.textContent=''; });
+  document.querySelectorAll('.field input.invalid').forEach(function(el){ el.classList.remove('invalid'); });
+}
+ 
+/* ============================================================
+   VIEW: MY APPOINTMENTS
+   ============================================================ */
+function renderMyAppointments(root){
+  var m=state.myAppointments;
+  root.innerHTML=
+    '<div class="container page-head"><span class="eyebrow">Lookup</span><h1>My appointments</h1><p>Enter the email you booked with to see your visits.</p></div>'+
+    '<div class="container section-tight">'+
+      '<form class="lookup-form" id="lookupForm">'+
+        '<div class="field"><input type="email" id="lookupEmail" placeholder="you@example.com" value="'+escapeHtml(m.email)+'" required></div>'+
+        '<button class="btn btn-primary" type="submit">'+icon('search')+' Find my visits</button>'+
+      '</form>'+
+      '<div id="myApptResults"></div>'+
+    '</div>';
+ 
+  document.getElementById('lookupForm').addEventListener('submit',function(e){
+    e.preventDefault();
+    var email=document.getElementById('lookupEmail').value.trim();
+    if(!email) return;
+    lookupMyAppointments(email);
+  });
+ 
+  if(m.email && !m.searched){ lookupMyAppointments(m.email); }
+  else if(m.searched){ renderMyApptResults(); }
+}
+VIEW_RENDERERS['/appointments']=renderMyAppointments;
+ 
+function lookupMyAppointments(email){
+  var m=state.myAppointments;
+  m.email=email; m.loading=true; m.searched=true;
+  var results=document.getElementById('myApptResults');
+  if(results) results.innerHTML='<div class="mt-28">'+skeletonLines(3,90)+'</div>';
+  api.get('/appointments/lookup?email='+encodeURIComponent(email)).then(function(list){
+    m.results=list||[]; m.loading=false;
+    renderMyApptResults();
+  }).catch(function(err){
+    m.loading=false;
+    var results=document.getElementById('myApptResults');
+    if(results) results.innerHTML='<div class="mt-28">'+emptyState({icon:'alertTriangle',error:true,title:"Couldn't look that up",body:err.message||'Check your backend and try again.'})+'</div>';
+  });
+}
+function renderMyApptResults(){
+  var el=document.getElementById('myApptResults');
+  if(!el) return;
+  var m=state.myAppointments;
+  if(!m.results.length){
+    el.innerHTML='<div class="mt-28">'+emptyState({icon:'calendar',title:'Nothing on record for '+m.email,body:'Double check the email you booked with, or book your first visit.',actionHtml:'<a href="#/book" class="btn btn-primary">Book a visit</a>'})+'</div>';
+    return;
+  }
+  var sorted=m.results.slice().sort(function(a,b){ return (a.appointmentDate+a.timeSlot).localeCompare(b.appointmentDate+b.timeSlot); });
+  el.innerHTML='<div class="appt-list">'+sorted.map(function(a){
+    return '<div class="appt-card'+(a.status==='CANCELLED'?' is-cancelled':'')+'">'+
+      '<div class="appt-card-main">'+doctorAvatarHtml(a.doctor?a.doctor.name:'?')+
+        '<div class="appt-card-info"><div class="doctor-name">'+escapeHtml(a.doctor?a.doctor.name:'Unknown doctor')+'</div>'+
+        '<div class="doctor-specialty">'+escapeHtml(a.doctor?a.doctor.specialty:'')+'</div>'+
+        '<div class="appt-card-meta"><span>'+icon('calendar')+formatDateShort(a.appointmentDate)+'</span><span>'+icon('clock')+formatTime12(a.timeSlot)+'</span></div></div>'+
+      '</div>'+
+      '<div class="appt-card-actions">'+statusStampHtml(a.status)+
+        (a.status==='BOOKED'?'<button class="btn btn-danger btn-sm" data-action="cancel-my-appointment" data-id="'+a.id+'">Cancel visit</button>':'')+
+      '</div>'+
+    '</div>';
+  }).join('')+'</div>';
+}
+ 
+function cancelMyAppointment(id){
+  openConfirmModal({
+    title:'Cancel this visit?',
+    body:"This can't be undone — you'll need to book again if you change your mind.",
+    confirmLabel:'Cancel visit',
+    cancelLabel:'Keep appointment',
+    danger:true,
+    onConfirm:function(){
+      api.put('/appointments/'+id+'/cancel').then(function(updated){
+        var idx=state.myAppointments.results.findIndex(function(a){ return String(a.id)===String(id); });
+        if(idx>-1) state.myAppointments.results[idx]=updated;
+        invalidateAppointments();
+        showToast('success','Visit cancelled.');
+        renderMyApptResults();
+      }).catch(function(err){ apiErrorToast(err,'Could not cancel this visit.'); });
+    }
+  });
+}
+ 
+/* ============================================================
+   VIEW: FRONT DESK (admin)
+   ============================================================ */
+function renderAdmin(root){
+  root.innerHTML=
+    '<div class="container page-head"><span class="eyebrow">Staff view</span><h1>Front Desk</h1><p>Manage doctors, patient records, and the full booking ledger. This area is open to anyone with the link — add authentication before using it in production.</p></div>'+
+    '<div class="container section-tight">'+
+      '<div class="desk-tabs">'+
+        '<button class="desk-tab" data-action="admin-tab" data-tab="doctors">Doctors</button>'+
+        '<button class="desk-tab" data-action="admin-tab" data-tab="patients">Patients</button>'+
+        '<button class="desk-tab" data-action="admin-tab" data-tab="appointments">Booking ledger</button>'+
+      '</div>'+
+      '<div id="adminBody">'+skeletonGrid(3)+'</div>'+
+    '</div>';
+  renderAdminTabHighlight();
+  loadAdminTab();
+}
+VIEW_RENDERERS['/admin']=renderAdmin;
+ 
+function renderAdminTabHighlight(){
+  document.querySelectorAll('.desk-tab').forEach(function(t){
+    t.classList.toggle('active', t.getAttribute('data-tab')===state.adminTab);
+  });
+}
+function loadAdminTab(){
+  if(state.adminTab==='doctors') loadAdminDoctors();
+  else if(state.adminTab==='patients') loadAdminPatients();
+  else loadAdminAppointments();
+}
+ 
+/* ---- Admin: Doctors ---- */
+function loadAdminDoctors(){
+  var body=document.getElementById('adminBody');
+  body.innerHTML=skeletonGrid(3);
+  ensureDoctors().then(renderAdminDoctors).catch(function(err){
+    body.innerHTML=emptyState({icon:'alertTriangle',error:true,title:"Couldn't load doctors",body:err.message||''});
+  });
+}
+function renderAdminDoctors(){
+  var body=document.getElementById('adminBody');
+  if(!body) return;
+  var f=state.filters;
+  var filtered=state.doctors.filter(function(d){
+    return !f.adminDoctorsSearch || (d.name+' '+d.specialty+' '+d.email).toLowerCase().indexOf(f.adminDoctorsSearch.toLowerCase())>-1;
+  });
+  var specialties=Array.from(new Set(state.doctors.map(function(d){return d.specialty;}).filter(Boolean)));
+ 
+  var html='<div class="section-toolbar"><h2>Doctor roster <span class="count-label">('+state.doctors.length+')</span></h2>'+
+    '<button class="btn btn-primary btn-sm" data-action="open-add-doctor">'+icon('plus')+' Add doctor</button></div>'+
+    '<div class="toolbar"><div class="search-field">'+icon('search')+'<input type="text" id="adminDoctorsSearch" placeholder="Search doctors" value="'+escapeHtml(f.adminDoctorsSearch)+'"></div></div>';
+ 
+  if(state.doctors.length===0){
+    html+=emptyState({icon:'stethoscope',title:'No doctors yet',body:'Add your first doctor to start building the roster.',actionHtml:'<button class="btn btn-primary" data-action="open-add-doctor">'+icon('plus')+' Add doctor</button>'});
+    body.innerHTML=html;
+    bindAdminDoctorsToolbar();
+    return;
+  }
+ 
+  html+='<div id="adminDoctorCards">'+(filtered.length?filtered.map(adminDoctorCardHtml).join(''):emptyState({icon:'search',title:'No matches',body:'Try a different search.'}))+'</div>';
+  body.innerHTML=html;
+  bindAdminDoctorsToolbar();
+ 
+  window.__specialtyOptions=specialties;
+}
+function bindAdminDoctorsToolbar(){
+  var input=document.getElementById('adminDoctorsSearch');
+  if(input){
+    input.addEventListener('input',debounce(function(e){
+      state.filters.adminDoctorsSearch=e.target.value;
+      var f=state.filters;
+      var filtered=state.doctors.filter(function(d){
+        return !f.adminDoctorsSearch || (d.name+' '+d.specialty+' '+d.email).toLowerCase().indexOf(f.adminDoctorsSearch.toLowerCase())>-1;
+      });
+      var cards=document.getElementById('adminDoctorCards');
+      if(cards) cards.innerHTML = filtered.length?filtered.map(adminDoctorCardHtml).join(''):emptyState({icon:'search',title:'No matches',body:'Try a different search.'});
+    },120));
+  }
+}
+function adminDoctorCardHtml(d){
+  var slots=d.availableSlots||[];
+  return '<div class="admin-doctor-card" data-doctor-row="'+d.id+'">'+
+    '<div class="admin-doctor-top">'+
+      '<div class="flex-gap-12">'+doctorAvatarHtml(d.name)+
+      '<div><div class="doctor-name">'+escapeHtml(d.name)+'</div><div class="doctor-specialty">'+escapeHtml(d.specialty)+'</div>'+
+      '<div class="doctor-info">'+
+        '<span>'+icon('mail')+escapeHtml(d.email||'—')+'</span>'+
+        '<span>'+icon('phone')+escapeHtml(d.phone||'—')+'</span>'+
+      '</div></div></div>'+
+      '<div class="admin-doctor-actions">'+
+        '<button class="btn btn-ghost btn-icon" data-action="open-edit-doctor" data-id="'+d.id+'" aria-label="Edit doctor">'+icon('edit')+'</button>'+
+        '<button class="btn btn-ghost btn-icon text-danger" data-action="delete-doctor" data-id="'+d.id+'" aria-label="Delete doctor">'+icon('trash')+'</button>'+
+      '</div>'+
+    '</div>'+
+    '<div class="slots-block">'+
+      '<div class="slots-block-head"><span>Daily slots ('+slots.length+')</span></div>'+
+      '<div class="slot-chips" data-slots-for="'+d.id+'">'+
+        (slots.length ? slots.map(function(s){
+          return '<span class="slot-chip-rm">'+formatTime12(s)+'<button data-action="remove-slot" data-doctor-id="'+d.id+'" data-slot="'+s+'" aria-label="Remove slot">'+icon('x')+'</button></span>';
+        }).join('') : '<span class="hint-text">No slots yet</span>')+
+      '</div>'+
+      '<div class="slot-add-row">'+
+        '<input type="time" id="addSlotInput-'+d.id+'">'+
+        '<button class="btn btn-outline btn-sm" data-action="add-slot" data-doctor-id="'+d.id+'">'+icon('plus')+' Add slot</button>'+
+        '<span class="slot-gen">or generate '+
+          '<input type="time" id="genStart-'+d.id+'" value="09:00"> to '+
+          '<input type="time" id="genEnd-'+d.id+'" value="17:00"> every '+
+          '<select id="genInterval-'+d.id+'"><option value="15">15m</option><option value="30" selected>30m</option><option value="45">45m</option><option value="60">60m</option></select>'+
+          '<button class="btn btn-outline btn-sm" data-action="generate-slots" data-doctor-id="'+d.id+'">Generate</button>'+
+        '</span>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+ 
+function openAddDoctorModal(){
+  var specialties=window.__specialtyOptions||[];
+  var html=
+    '<div class="modal-head"><div><h3>Add doctor</h3><p>They\'ll appear on the roster right away.</p></div><button class="modal-close" data-modal-close>'+icon('x')+'</button></div>'+
+    '<div class="modal-body">'+
+      '<datalist id="specialtyList">'+specialties.map(function(s){ return '<option value="'+escapeHtml(s)+'">'; }).join('')+'</datalist>'+
+      '<div class="field"><label for="ndName">Full name</label><input type="text" id="ndName" placeholder="Dr. Ayesha Khan"><div class="field-error" data-error-for="ndName"></div></div>'+
+      '<div class="field"><label for="ndSpecialty">Specialty</label><input type="text" id="ndSpecialty" list="specialtyList" placeholder="e.g. Cardiology"><div class="field-error" data-error-for="ndSpecialty"></div></div>'+
+      '<div class="field-row">'+
+        '<div class="field"><label for="ndEmail">Email</label><input type="email" id="ndEmail" placeholder="doctor@clinic.com"><div class="field-error" data-error-for="ndEmail"></div></div>'+
+        '<div class="field"><label for="ndPhone">Phone</label><input type="tel" id="ndPhone" placeholder="10-digit number"><div class="field-error" data-error-for="ndPhone"></div></div>'+
+      '</div>'+
+      '<div class="field"><label>Starting slots <span class="opt">(optional — you can add more later)</span></label>'+
+        '<div class="slot-chips" id="pendingSlotsChips"></div>'+
+        '<div class="slot-add-row">'+
+          '<input type="time" id="pendingSlotInput">'+
+          '<button type="button" class="btn btn-outline btn-sm" id="pendingSlotAddBtn">'+icon('plus')+' Add</button>'+
+          '<span class="slot-gen">or '+
+            '<input type="time" id="pendingGenStart" value="09:00"> to '+
+            '<input type="time" id="pendingGenEnd" value="17:00"> every '+
+            '<select id="pendingGenInterval"><option value="15">15m</option><option value="30" selected>30m</option><option value="60">60m</option></select>'+
+            '<button type="button" class="btn btn-outline btn-sm" id="pendingGenBtn">Generate</button>'+
+          '</span>'+
+        '</div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-actions"><button class="btn btn-outline" data-modal-close>Never mind</button><button class="btn btn-primary" id="saveDoctorBtn">Add doctor</button></div>';
+  openModal(html);
+ 
+  var pendingSlots=[];
+  function renderPending(){
+    document.getElementById('pendingSlotsChips').innerHTML = pendingSlots.length ? pendingSlots.map(function(s){
+      return '<span class="slot-chip-rm">'+formatTime12(s)+'<button type="button" data-rm-pending="'+s+'">'+icon('x')+'</button></span>';
+    }).join('') : '<span class="hint-text">None added yet</span>';
+    document.querySelectorAll('[data-rm-pending]').forEach(function(btn){
+      btn.addEventListener('click',function(){ pendingSlots=pendingSlots.filter(function(s){ return s!==btn.getAttribute('data-rm-pending'); }); renderPending(); });
+    });
+  }
+  renderPending();
+  document.getElementById('pendingSlotAddBtn').addEventListener('click',function(){
+    var v=document.getElementById('pendingSlotInput').value;
+    if(v && pendingSlots.indexOf(v)===-1){ pendingSlots.push(v); pendingSlots.sort(); renderPending(); document.getElementById('pendingSlotInput').value=''; }
+  });
+  document.getElementById('pendingGenBtn').addEventListener('click',function(){
+    var start=document.getElementById('pendingGenStart').value||'09:00';
+    var end=document.getElementById('pendingGenEnd').value||'17:00';
+    var interval=parseInt(document.getElementById('pendingGenInterval').value,10)||30;
+    generateSlotRange(start,end,interval).forEach(function(s){ if(pendingSlots.indexOf(s)===-1) pendingSlots.push(s); });
+    pendingSlots.sort(); renderPending();
+  });
+ 
+  document.getElementById('saveDoctorBtn').addEventListener('click',function(){
+    var name=document.getElementById('ndName').value.trim();
+    var specialty=document.getElementById('ndSpecialty').value.trim();
+    var email=document.getElementById('ndEmail').value.trim();
+    var phone=document.getElementById('ndPhone').value.trim();
+    var errors={};
+    if(!name) errors.ndName='Name is required';
+    if(!specialty) errors.ndSpecialty='Specialty is required';
+    if(!email) errors.ndEmail='Email is required'; else if(!validEmail(email)) errors.ndEmail='Enter a valid email';
+    Object.keys(errors).forEach(function(k){ document.querySelector('[data-error-for="'+k+'"]').textContent=errors[k]; });
+    if(Object.keys(errors).length) return;
+    var btn=this; btn.disabled=true; btn.textContent='Adding…';
+    api.post('/doctors',{name:name,specialty:specialty,email:email,phone:phone,availableSlots:pendingSlots}).then(function(){
+      invalidateDoctors();
+      closeModal();
+      showToast('success','Doctor added to the roster.');
+      loadAdminDoctors();
+    }).catch(function(err){
+      btn.disabled=false; btn.textContent='Add doctor';
+      apiErrorToast(err,'Could not add this doctor.');
+    });
+  });
+}
+ 
+function openEditDoctorModal(id){
+  var d=state.doctors.find(function(x){ return String(x.id)===String(id); });
+  if(!d) return;
+  var html=
+    '<div class="modal-head"><div><h3>Edit doctor</h3><p>Slots are managed from the roster card, not here.</p></div><button class="modal-close" data-modal-close>'+icon('x')+'</button></div>'+
+    '<div class="modal-body">'+
+      '<div class="field"><label for="edName">Full name</label><input type="text" id="edName" value="'+escapeHtml(d.name)+'"><div class="field-error" data-error-for="edName"></div></div>'+
+      '<div class="field"><label for="edSpecialty">Specialty</label><input type="text" id="edSpecialty" value="'+escapeHtml(d.specialty)+'"><div class="field-error" data-error-for="edSpecialty"></div></div>'+
+      '<div class="field-row">'+
+        '<div class="field"><label for="edEmail">Email</label><input type="email" id="edEmail" value="'+escapeHtml(d.email)+'"><div class="field-error" data-error-for="edEmail"></div></div>'+
+        '<div class="field"><label for="edPhone">Phone</label><input type="tel" id="edPhone" value="'+escapeHtml(d.phone||'')+'"></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="modal-actions"><button class="btn btn-outline" data-modal-close>Never mind</button><button class="btn btn-primary" id="updateDoctorBtn">Save changes</button></div>';
+  openModal(html);
+  document.getElementById('updateDoctorBtn').addEventListener('click',function(){
+    var name=document.getElementById('edName').value.trim();
+    var specialty=document.getElementById('edSpecialty').value.trim();
+    var email=document.getElementById('edEmail').value.trim();
+    var phone=document.getElementById('edPhone').value.trim();
+    var errors={};
+    if(!name) errors.edName='Name is required';
+    if(!specialty) errors.edSpecialty='Specialty is required';
+    if(!email) errors.edEmail='Email is required'; else if(!validEmail(email)) errors.edEmail='Enter a valid email';
+    Object.keys(errors).forEach(function(k){ document.querySelector('[data-error-for="'+k+'"]').textContent=errors[k]; });
+    if(Object.keys(errors).length) return;
+    var btn=this; btn.disabled=true; btn.textContent='Saving…';
+    // IMPORTANT: include the doctor's existing availableSlots — the API replaces
+    // the whole list on update, so omitting it would silently wipe their slots.
+    api.put('/doctors/'+d.id,{name:name,specialty:specialty,email:email,phone:phone,availableSlots:d.availableSlots||[]}).then(function(){
+      invalidateDoctors();
+      closeModal();
+      showToast('success','Doctor details updated.');
+      loadAdminDoctors();
+    }).catch(function(err){
+      btn.disabled=false; btn.textContent='Save changes';
+      apiErrorToast(err,'Could not update this doctor.');
+    });
+  });
+}
+ 
+function deleteDoctor(id){
+  var d=state.doctors.find(function(x){ return String(x.id)===String(id); });
+  openConfirmModal({
+    title:'Remove '+(d?d.name:'this doctor')+'?',
+    body:"This can't be undone. Doctors with appointments on file can't be removed.",
+    confirmLabel:'Remove doctor',
+    danger:true,
+    onConfirm:function(){
+      api.del('/doctors/'+id).then(function(){
+        invalidateDoctors();
+        showToast('success','Doctor removed.');
+        loadAdminDoctors();
+      }).catch(function(err){
+        apiErrorToast(err,'Could not remove this doctor.');
+      });
+    }
+  });
+}
+ 
+function addSlotToDoctor(doctorId,slot){
+  if(!slot) return;
+  api.post('/doctors/'+doctorId+'/slots?slot='+encodeURIComponent(slot)).then(function(){
+    invalidateDoctors();
+    showToast('success','Slot added.');
+    ensureDoctors(true).then(renderAdminDoctors);
+  }).catch(function(err){ apiErrorToast(err,'Could not add that slot.'); });
+}
+function removeSlotFromDoctor(doctorId,slot){
+  api.del('/doctors/'+doctorId+'/slots?slot='+encodeURIComponent(slot)).then(function(){
+    invalidateDoctors();
+    showToast('success','Slot removed.');
+    ensureDoctors(true).then(renderAdminDoctors);
+  }).catch(function(err){ apiErrorToast(err,'Could not remove that slot.'); });
+}
+function generateSlotRange(start,end,interval){
+  var out=[];
+  var sMin=toMinutes(start), eMin=toMinutes(end);
+  if(isNaN(sMin)||isNaN(eMin)||sMin>=eMin) return out;
+  for(var t=sMin;t<eMin;t+=interval){ out.push(fromMinutes(t)); }
+  return out;
+}
+function toMinutes(hhmm){ var b=hhmm.split(':'); return parseInt(b[0],10)*60+parseInt(b[1],10); }
+function fromMinutes(m){ var h=Math.floor(m/60),mm=m%60; return String(h).padStart(2,'0')+':'+String(mm).padStart(2,'0'); }
+ 
+function generateSlotsForDoctor(doctorId,start,end,interval){
+  var d=state.doctors.find(function(x){ return String(x.id)===String(doctorId); });
+  var existing=d?(d.availableSlots||[]):[];
+  var toAdd=generateSlotRange(start,end,interval).filter(function(s){ return existing.indexOf(s)===-1; });
+  if(toAdd.length===0){ showToast('info','No new slots to add in that range.'); return; }
+  showToast('info','Adding '+toAdd.length+' slot'+(toAdd.length===1?'':'s')+'…');
+  var chain=Promise.resolve();
+  toAdd.forEach(function(s){
+    chain=chain.then(function(){ return api.post('/doctors/'+doctorId+'/slots?slot='+encodeURIComponent(s)); });
+  });
+  chain.then(function(){
+    invalidateDoctors();
+    showToast('success','Slots added.');
+    ensureDoctors(true).then(renderAdminDoctors);
+  }).catch(function(err){ apiErrorToast(err,'Some slots may not have been added.'); ensureDoctors(true).then(renderAdminDoctors); });
+}
+ 
+/* ---- Admin: Patients ---- */
+function loadAdminPatients(){
+  var body=document.getElementById('adminBody');
+  body.innerHTML=skeletonGrid(1);
+  ensurePatients().then(renderAdminPatients).catch(function(err){
+    body.innerHTML=emptyState({icon:'alertTriangle',error:true,title:"Couldn't load patients",body:err.message||''});
+  });
+}
+function renderAdminPatients(){
+  var body=document.getElementById('adminBody');
+  if(!body) return;
+  var f=state.filters;
+  var filtered=state.patients.filter(function(p){
+    return !f.adminPatientsSearch || (p.name+' '+p.email).toLowerCase().indexOf(f.adminPatientsSearch.toLowerCase())>-1;
+  });
+  var html='<div class="section-toolbar"><h2>Patient records <span class="count-label">('+state.patients.length+')</span></h2>'+
+    '<button class="btn btn-primary btn-sm" data-action="open-add-patient">'+icon('plus')+' Add patient</button></div>'+
+    '<div class="toolbar"><div class="search-field">'+icon('search')+'<input type="text" id="adminPatientsSearch" placeholder="Search patients" value="'+escapeHtml(f.adminPatientsSearch)+'"></div></div>';
+ 
+  if(state.patients.length===0){
+    html+=emptyState({icon:'user',title:'No patient records yet',body:'Patients are added automatically when they book, or you can add one directly.',actionHtml:'<button class="btn btn-primary" data-action="open-add-patient">'+icon('plus')+' Add patient</button>'});
+    body.innerHTML=html;
+    bindAdminPatientsToolbar();
+    return;
+  }
+ 
+  html+='<div class="data-table-wrap"><div class="table-scroll"><table class="data-table" id="adminPatientsTable"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Age</th><th></th></tr></thead><tbody>'+
+    (filtered.length ? filtered.map(adminPatientRowHtml).join('') : '<tr><td colspan="5" class="table-empty-cell">No matches. Try a different search.</td></tr>')+
+    '</tbody></table></div></div>';
+  body.innerHTML=html;
+  bindAdminPatientsToolbar();
+}
+function bindAdminPatientsToolbar(){
+  var input=document.getElementById('adminPatientsSearch');
+  if(input){
+    input.addEventListener('input',debounce(function(e){
+      state.filters.adminPatientsSearch=e.target.value;
+      renderAdminPatients();
+    },120));
+  }
+}
+function adminPatientRowHtml(p){
+  return '<tr><td><strong class="text-ink">'+escapeHtml(p.name)+'</strong></td><td>'+escapeHtml(p.email)+'</td><td class="cell-mono">'+escapeHtml(p.phone||'—')+'</td><td class="cell-mono">'+escapeHtml(p.age!=null?String(p.age):'—')+'</td>'+
+    '<td class="cell-actions"><button class="btn btn-ghost btn-icon" data-action="open-edit-patient" data-id="'+p.id+'" aria-label="Edit patient">'+icon('edit')+'</button>'+
+    '<button class="btn btn-ghost btn-icon text-danger" data-action="delete-patient" data-id="'+p.id+'" aria-label="Delete patient">'+icon('trash')+'</button></td></tr>';
+}
+ 
+function patientFormFields(p){
+  p=p||{};
+  return '<div class="field"><label for="pfName">Full name</label><input type="text" id="pfName" value="'+escapeHtml(p.name||'')+'"><div class="field-error" data-error-for="pfName"></div></div>'+
+    '<div class="field"><label for="pfEmail">Email</label><input type="email" id="pfEmail" value="'+escapeHtml(p.email||'')+'"><div class="field-error" data-error-for="pfEmail"></div></div>'+
+    '<div class="field-row">'+
+      '<div class="field"><label for="pfPhone">Phone</label><input type="tel" id="pfPhone" value="'+escapeHtml(p.phone||'')+'"><div class="field-error" data-error-for="pfPhone"></div></div>'+
+      '<div class="field"><label for="pfAge">Age</label><input type="number" min="0" max="120" id="pfAge" value="'+(p.age!=null?p.age:'')+'"><div class="field-error" data-error-for="pfAge"></div></div>'+
+    '</div>';
+}
+function readPatientForm(){
+  return {
+    name:document.getElementById('pfName').value.trim(),
+    email:document.getElementById('pfEmail').value.trim(),
+    phone:document.getElementById('pfPhone').value.trim(),
+    age:document.getElementById('pfAge').value
+  };
+}
+function validatePatientForm(v){
+  var errors={};
+  if(!v.name) errors.pfName='Name is required';
+  if(!v.email) errors.pfEmail='Email is required'; else if(!validEmail(v.email)) errors.pfEmail='Enter a valid email';
+  if(!v.phone) errors.pfPhone='Phone is required';
+  if(v.age===''||v.age===null) errors.pfAge='Age is required'; else if(isNaN(v.age)||Number(v.age)<0||Number(v.age)>120) errors.pfAge='Enter a valid age';
+  return errors;
+}
+function openAddPatientModal(){
+  var html='<div class="modal-head"><div><h3>Add patient</h3><p>Create a record without going through booking.</p></div><button class="modal-close" data-modal-close>'+icon('x')+'</button></div>'+
+    '<div class="modal-body">'+patientFormFields()+'</div>'+
+    '<div class="modal-actions"><button class="btn btn-outline" data-modal-close>Never mind</button><button class="btn btn-primary" id="savePatientBtn">Add patient</button></div>';
+  openModal(html);
+  document.getElementById('savePatientBtn').addEventListener('click',function(){
+    var v=readPatientForm(); var errors=validatePatientForm(v);
+    Object.keys(errors).forEach(function(k){ document.querySelector('[data-error-for="'+k+'"]').textContent=errors[k]; });
+    if(Object.keys(errors).length) return;
+    var btn=this; btn.disabled=true; btn.textContent='Adding…';
+    api.post('/patients',{name:v.name,email:v.email,phone:v.phone,age:Number(v.age)}).then(function(){
+      invalidatePatients();
+      closeModal();
+      showToast('success','Patient added.');
+      loadAdminPatients();
+    }).catch(function(err){ btn.disabled=false; btn.textContent='Add patient'; apiErrorToast(err,'Could not add this patient.'); });
+  });
+}
+function openEditPatientModal(id){
+  var p=state.patients.find(function(x){ return String(x.id)===String(id); });
+  if(!p) return;
+  var html='<div class="modal-head"><div><h3>Edit patient</h3></div><button class="modal-close" data-modal-close>'+icon('x')+'</button></div>'+
+    '<div class="modal-body">'+patientFormFields(p)+'</div>'+
+    '<div class="modal-actions"><button class="btn btn-outline" data-modal-close>Never mind</button><button class="btn btn-primary" id="updatePatientBtn">Save changes</button></div>';
+  openModal(html);
+  document.getElementById('updatePatientBtn').addEventListener('click',function(){
+    var v=readPatientForm(); var errors=validatePatientForm(v);
+    Object.keys(errors).forEach(function(k){ document.querySelector('[data-error-for="'+k+'"]').textContent=errors[k]; });
+    if(Object.keys(errors).length) return;
+    var btn=this; btn.disabled=true; btn.textContent='Saving…';
+    api.put('/patients/'+p.id,{name:v.name,email:v.email,phone:v.phone,age:Number(v.age)}).then(function(){
+      invalidatePatients();
+      closeModal();
+      showToast('success','Patient details updated.');
+      loadAdminPatients();
+    }).catch(function(err){ btn.disabled=false; btn.textContent='Save changes'; apiErrorToast(err,'Could not update this patient.'); });
+  });
+}
+function deletePatient(id){
+  var p=state.patients.find(function(x){ return String(x.id)===String(id); });
+  openConfirmModal({
+    title:'Remove '+(p?p.name:'this patient')+'?',
+    body:"This can't be undone. Patients with appointments on file can't be removed.",
+    confirmLabel:'Remove patient',
+    danger:true,
+    onConfirm:function(){
+      api.del('/patients/'+id).then(function(){
+        invalidatePatients();
+        showToast('success','Patient removed.');
+        loadAdminPatients();
+      }).catch(function(err){
+        // The API's conflict message is hard-coded to say "doctor" regardless of cause —
+        // show accurate wording here instead of forwarding it verbatim.
+        if(err && err.status===409){
+          showToast('error',"This patient still has appointments on file, so they can't be removed.");
+        } else {
+          apiErrorToast(err,'Could not remove this patient.');
+        }
+      });
+    }
+  });
+}
+ 
+/* ---- Admin: Booking ledger (all appointments) ---- */
+function loadAdminAppointments(){
+  var body=document.getElementById('adminBody');
+  body.innerHTML=skeletonGrid(1);
+  ensureAllAppointments().then(renderAdminAppointments).catch(function(err){
+    body.innerHTML=emptyState({icon:'alertTriangle',error:true,title:"Couldn't load the ledger",body:err.message||''});
+  });
+}
+function renderAdminAppointments(){
+  var body=document.getElementById('adminBody');
+  if(!body) return;
+  var f=state.filters;
+  var filtered=state.allAppointments.filter(function(a){
+    var statusOk = f.adminApptStatus==='ALL' || a.status===f.adminApptStatus;
+    var text=((a.patient?a.patient.name+' '+a.patient.email:'')+' '+(a.doctor?a.doctor.name:'')).toLowerCase();
+    var searchOk = !f.adminApptSearch || text.indexOf(f.adminApptSearch.toLowerCase())>-1;
+    return statusOk && searchOk;
+  }).sort(function(a,b){ return (b.appointmentDate+b.timeSlot).localeCompare(a.appointmentDate+a.timeSlot); });
+ 
+  var html='<div class="section-toolbar"><h2>Booking ledger <span class="count-label">('+state.allAppointments.length+')</span></h2></div>'+
+    '<div class="toolbar">'+
+      '<div class="search-field">'+icon('search')+'<input type="text" id="adminApptSearch" placeholder="Search patient or doctor" value="'+escapeHtml(f.adminApptSearch)+'"></div>'+
+      '<div class="select-field"><select id="adminApptStatus">'+
+        '<option value="ALL"'+(f.adminApptStatus==='ALL'?' selected':'')+'>All statuses</option>'+
+        '<option value="BOOKED"'+(f.adminApptStatus==='BOOKED'?' selected':'')+'>Booked</option>'+
+        '<option value="CANCELLED"'+(f.adminApptStatus==='CANCELLED'?' selected':'')+'>Cancelled</option>'+
+      '</select></div>'+
+    '</div>';
+ 
+  if(state.allAppointments.length===0){
+    html+=emptyState({icon:'calendar',title:'No appointments yet',body:'Once visits are booked, they will show up here.'});
+    body.innerHTML=html;
+    bindAdminApptToolbar();
+    return;
+  }
+ 
+  html+='<div class="data-table-wrap"><div class="table-scroll"><table class="data-table"><thead><tr><th>Patient</th><th>Doctor</th><th>Date</th><th>Time</th><th>Status</th><th></th></tr></thead><tbody id="adminApptRows">'+
+    (filtered.length ? filtered.map(adminApptRowHtml).join('') : '<tr><td colspan="6" class="table-empty-cell">No matches for that filter.</td></tr>')+
+    '</tbody></table></div></div>';
+  body.innerHTML=html;
+  bindAdminApptToolbar();
+}
+function adminApptRowHtml(a){
+  var isCancelled=a.status==='CANCELLED';
+  return '<tr'+(isCancelled?' class="row-fade"':'')+'>'+
+    '<td>'+escapeHtml(a.patient?a.patient.name:'—')+'<br><span class="cell-mono">'+escapeHtml(a.patient?a.patient.email:'')+'</span></td>'+
+    '<td>'+escapeHtml(a.doctor?a.doctor.name:'—')+'<br><span class="cell-mono">'+escapeHtml(a.doctor?a.doctor.specialty:'')+'</span></td>'+
+    '<td class="cell-mono">'+formatDateShort(a.appointmentDate)+'</td>'+
+    '<td class="cell-mono">'+formatTime12(a.timeSlot)+'</td>'+
+    '<td>'+statusStampHtml(a.status)+'</td>'+
+    '<td class="cell-actions">'+
+      (a.status==='BOOKED' ? '<button class="btn btn-outline btn-sm" data-action="admin-cancel-appointment" data-id="'+a.id+'">Cancel</button>' : '')+
+      '<button class="btn btn-ghost btn-icon text-danger" data-action="admin-delete-appointment" data-id="'+a.id+'" aria-label="Delete">'+icon('trash')+'</button>'+
+    '</td>'+
+  '</tr>';
+}
+function bindAdminApptToolbar(){
+  var search=document.getElementById('adminApptSearch');
+  var status=document.getElementById('adminApptStatus');
+  if(search) search.addEventListener('input',debounce(function(e){ state.filters.adminApptSearch=e.target.value; renderAdminAppointments(); },120));
+  if(status) status.addEventListener('change',function(e){ state.filters.adminApptStatus=e.target.value; renderAdminAppointments(); });
+}
+function adminCancelAppointment(id){
+  openConfirmModal({
+    title:'Cancel this visit?',
+    body:"This can't be undone from here.",
+    confirmLabel:'Cancel visit',
+    cancelLabel:'Never mind',
+    danger:true,
+    onConfirm:function(){
+      api.put('/appointments/'+id+'/cancel').then(function(updated){
+        var idx=state.allAppointments.findIndex(function(a){ return String(a.id)===String(id); });
+        if(idx>-1) state.allAppointments[idx]=updated;
+        showToast('success','Visit cancelled.');
+        renderAdminAppointments();
+      }).catch(function(err){ apiErrorToast(err,'Could not cancel this visit.'); });
+    }
+  });
+}
+function adminDeleteAppointment(id){
+  openConfirmModal({
+    title:'Delete this appointment record?',
+    body:'This permanently removes it from the ledger — cancelling is usually safer.',
+    confirmLabel:'Delete permanently',
+    danger:true,
+    onConfirm:function(){
+      api.del('/appointments/'+id).then(function(){
+        state.allAppointments=state.allAppointments.filter(function(a){ return String(a.id)!==String(id); });
+        showToast('success','Appointment deleted.');
+        renderAdminAppointments();
+      }).catch(function(err){ apiErrorToast(err,'Could not delete this appointment.'); });
+    }
+  });
+}
+ 
+/* ============================================================
+   EVENT DELEGATION
+   ============================================================ */
+document.addEventListener('click',function(e){
+  var closeBtn=e.target.closest('[data-modal-close]');
+  if(closeBtn){ closeModal(); return; }
+ 
+  var navToggle=e.target.closest('#navToggle');
+  if(navToggle){
+    document.getElementById('mainNav').classList.toggle('open');
+    document.body.classList.toggle('nav-open');
+    return;
+  }
+  var navLink=e.target.closest('[data-nav-link]');
+  if(navLink){ closeMobileNav(); }
+ 
+  var el=e.target.closest('[data-action]');
+  if(!el) return;
+  var action=el.getAttribute('data-action');
+  var id=el.getAttribute('data-id');
+ 
+  switch(action){
+    case 'filter-specialty':
+      state.filters.doctorsSpecialty=el.getAttribute('data-specialty');
+      break;
+    case 'view-doctor':
+      openDoctorDetailModal(id);
+      break;
+    case 'book-doctor':
+      state.booking={ doctorId:id, date:'', slot:'', name:state.booking.name||'', email:state.booking.email||'', phone:state.booking.phone||'', age:state.booking.age||'', step:2, bookedSlotsForDate:{}, slotsLoading:false, lastBooked:null };
+      if(el.getAttribute('data-close-modal')) closeModal();
+      location.hash='#/book';
+      break;
+    case 'wizard-select-doctor':
+      state.booking.doctorId=id; state.booking.step=2; state.booking.date=''; state.booking.slot=''; state.booking.bookedSlotsForDate={};
+      renderBookBody();
+      break;
+    case 'wizard-change-doctor':
+      state.booking.step=1; state.booking.doctorId=null;
+      renderBookBody();
+      break;
+    case 'wizard-select-slot':
+      if(el.disabled) break;
+      state.booking.slot=el.getAttribute('data-slot');
+      renderBookBody();
+      break;
+    case 'wizard-back':
+      if(state.booking.step>1){ state.booking.step -= 1; renderBookBody(); }
+      break;
+    case 'wizard-next':
+      if(state.booking.date && state.booking.slot){ state.booking.step=3; renderBookBody(); }
+      break;
+    case 'wizard-goto-2':
+      state.booking.step=2; renderBookBody();
+      break;
+    case 'wizard-validate-details':
+      var errs=validateBookingDetails();
+      clearFieldErrors();
+      if(Object.keys(errs).length){ showFieldErrors(errs); break; }
+      state.booking.step=4; renderBookBody();
+      break;
+    case 'wizard-submit':
+      submitBooking(el);
+      break;
+    case 'wizard-restart':
+      var keepNothing={ doctorId:null, date:'', slot:'', name:'', email:'', phone:'', age:'', step:1, bookedSlotsForDate:{}, slotsLoading:false, lastBooked:null };
+      state.booking=keepNothing;
+      renderBookBody();
+      break;
+    case 'wizard-goto-my-appts':
+      var lb=state.booking.lastBooked;
+      state.myAppointments={ email: lb?lb.patient.email:state.myAppointments.email, results:[], searched:false, loading:false };
+      break;
+    case 'cancel-my-appointment':
+      cancelMyAppointment(id);
+      break;
+    case 'admin-tab':
+      state.adminTab=el.getAttribute('data-tab');
+      renderAdminTabHighlight();
+      loadAdminTab();
+      break;
+    case 'open-add-doctor':
+      openAddDoctorModal();
+      break;
+    case 'open-edit-doctor':
+      openEditDoctorModal(id);
+      break;
+    case 'delete-doctor':
+      deleteDoctor(id);
+      break;
+    case 'add-slot':
+      var doctorId=el.getAttribute('data-doctor-id');
+      var input=document.getElementById('addSlotInput-'+doctorId);
+      if(input && input.value) addSlotToDoctor(doctorId,input.value);
+      break;
+    case 'remove-slot':
+      removeSlotFromDoctor(el.getAttribute('data-doctor-id'),el.getAttribute('data-slot'));
+      break;
+    case 'generate-slots':
+      var gDoctorId=el.getAttribute('data-doctor-id');
+      var start=document.getElementById('genStart-'+gDoctorId).value||'09:00';
+      var end=document.getElementById('genEnd-'+gDoctorId).value||'17:00';
+      var interval=parseInt(document.getElementById('genInterval-'+gDoctorId).value,10)||30;
+      generateSlotsForDoctor(gDoctorId,start,end,interval);
+      break;
+    case 'open-add-patient':
+      openAddPatientModal();
+      break;
+    case 'open-edit-patient':
+      openEditPatientModal(id);
+      break;
+    case 'delete-patient':
+      deletePatient(id);
+      break;
+    case 'admin-cancel-appointment':
+      adminCancelAppointment(id);
+      break;
+    case 'admin-delete-appointment':
+      adminDeleteAppointment(id);
+      break;
+  }
+});
+ 
+document.addEventListener('input',function(e){
+  var el=e.target.closest('[data-bind]');
+  if(el){
+    setDeep(state,el.dataset.bind,el.value);
+    var path=el.dataset.bind.split('.').pop();
+    var errEl=document.querySelector('[data-error-for="'+path+'"]');
+    if(errEl){ errEl.textContent=''; el.classList.remove('invalid'); }
+  }
+});
+document.addEventListener('change',function(e){
+  var el=e.target.closest('[data-action-change]');
+  if(el && el.getAttribute('data-action-change')==='wizard-date-change'){
+    state.booking.date=el.value;
+    loadSlotAvailability();
+  }
+});
+document.addEventListener('keydown',function(e){
+  if(e.key==='Escape'){
+    var backdrop=document.querySelector('.modal-backdrop');
+    if(backdrop) closeModal();
+  }
+});
+ 
+function submitBooking(btn){
+  var b=state.booking;
+  var payload={
+    doctorId:Number(b.doctorId),
+    patientName:b.name.trim(),
+    patientEmail:b.email.trim(),
+    patientPhone:b.phone.trim(),
+    patientAge:Number(b.age),
+    appointmentDate:b.date,
+    timeSlot:b.slot
+  };
+  var original=btn.innerHTML;
+  btn.disabled=true; btn.innerHTML='Confirming…';
+  api.post('/appointments',payload).then(function(appt){
+    b.lastBooked=appt;
+    b.step=5;
+    invalidateAppointments();
+    invalidatePatients();
+    state.myAppointments={ email: appt.patient?appt.patient.email:b.email, results:[], searched:false, loading:false };
+    renderBookBody();
+  }).catch(function(err){
+    btn.disabled=false; btn.innerHTML=original;
+    if(err && err.status===400 && err.body && err.body.fields){
+      showToast('error','Please check the highlighted fields.');
+      state.booking.step=3; renderBookBody();
+      showFieldErrors(remapBackendFieldErrors(err.body.fields));
+    } else {
+      // Re-check availability in case the slot was just taken by someone else.
+      showToast('error',(err&&err.message)||"Couldn't confirm this booking — the slot may have just been taken.");
+      state.booking.step=2; state.booking.slot='';
+      renderBookBody();
+      loadSlotAvailability();
+    }
+  });
+}
+function remapBackendFieldErrors(fields){
+  var map={patientName:'name',patientEmail:'email',patientPhone:'phone',patientAge:'age'};
+  var out={};
+  Object.keys(fields).forEach(function(k){ out[map[k]||k]=fields[k]; });
+  return out;
+}
+ 
+/* ============================================================
+   INIT
+   ============================================================ */
+document.addEventListener('DOMContentLoaded',function(){
+  router();
+});
+})();
+</script>
+</body>
+</html>
+ 
